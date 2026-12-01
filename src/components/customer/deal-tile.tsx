@@ -78,10 +78,10 @@ export function DealTile({
             </span>
           )}
         </FoodThumb>
-        <div className="space-y-1 p-3 pb-3.5">
+        <div className="flex flex-1 flex-col space-y-1 p-3">
           <p
             className={cn(
-              "text-[11px] leading-tight font-semibold",
+              "truncate text-[11px] leading-tight font-semibold",
               batch.available_stock <= LOW_STOCK_THRESHOLD ? "text-urgent" : "text-primary",
             )}
           >
@@ -96,35 +96,37 @@ export function DealTile({
           ) : (
             batch.description && <p className="line-clamp-1 text-[11px] text-muted-foreground">{batch.description}</p>
           )}
-          <p className="text-[11px] text-muted-foreground">
+          <p className="truncate text-[11px] text-muted-foreground">
             Ambil sebelum <time dateTime={batch.pickup_end_time}>{formatClockId(batch.pickup_end_time)} WIB</time>
           </p>
-          <div className="flex min-h-11 flex-col justify-center pr-11 pt-0.5">
-            <div className="flex flex-wrap items-center gap-1.5">
-              {batch.discount_pct > 0 && (
-                <span className="rounded bg-deal-soft px-1.5 py-0.5 text-[10px] font-bold text-deal tabular-nums">
-                  {batch.discount_pct}%
-                </span>
-              )}
-              {batch.original_price_idr > batch.selling_price_idr && (
-                <Money value={batch.original_price_idr} className="text-[11px] text-muted-foreground line-through" />
-              )}
+          <div className="flex items-end justify-between gap-2 pt-1.5">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1">
+                {batch.discount_pct > 0 && (
+                  <span className="rounded bg-deal-soft px-1.5 py-0.5 text-[10px] font-bold text-deal tabular-nums">
+                    {batch.discount_pct}%
+                  </span>
+                )}
+                {batch.original_price_idr > batch.selling_price_idr && (
+                  <Money value={batch.original_price_idr} className="text-[11px] text-muted-foreground line-through" />
+                )}
+              </div>
+              <Money value={batch.selling_price_idr} className="block truncate text-base font-extrabold text-foreground" />
             </div>
-            <Money value={batch.selling_price_idr} className="text-base font-extrabold text-foreground" />
+            <button
+              type="button"
+              onClick={() => onAdd(cartMerchantFromBatch(batch), cartItemFromBatch(batch))}
+              className={cn(
+                "relative z-20 inline-flex size-9 shrink-0 items-center justify-center rounded-full shadow-card transition-transform outline-none active:scale-90 focus-visible:ring-3 focus-visible:ring-ring/50",
+                added ? "bg-brand-strong text-primary-foreground" : "bg-primary text-primary-foreground",
+              )}
+              aria-label={added ? `${batch.menu_name} sudah di keranjang, tambah lagi` : `Tambah ${batch.menu_name} ke keranjang`}
+            >
+              {added ? <CheckIcon className="size-4" /> : <PlusIcon className="size-4" />}
+            </button>
           </div>
         </div>
       </Body>
-      <button
-        type="button"
-        onClick={() => onAdd(cartMerchantFromBatch(batch), cartItemFromBatch(batch))}
-        className={cn(
-          "absolute right-2.5 bottom-3 z-20 inline-flex size-11 items-center justify-center rounded-full shadow-card ring-4 ring-card transition-transform outline-none active:scale-90 focus-visible:ring-ring/50",
-          added ? "bg-brand-strong text-primary-foreground" : "bg-primary text-primary-foreground",
-        )}
-        aria-label={added ? `${batch.menu_name} sudah di keranjang, tambah lagi` : `Tambah ${batch.menu_name} ke keranjang`}
-      >
-        {added ? <CheckIcon className="size-5" /> : <PlusIcon className="size-5" />}
-      </button>
     </article>
   );
 }

@@ -89,7 +89,6 @@ import {
 import { cartMerchantFromBatch, customerKeys } from "../lib/queries";
 import { DynamicPriceMenuCard } from "../menu-card";
 import { HungerAlertBanner } from "../notifications/hunger-alert-banner";
-import { NearbyMapCard } from "./nearby-map-card";
 import {
   CategoryIconGrid,
   DiscoverPromoBanner,
@@ -350,7 +349,7 @@ export function DiscoverScreen() {
     !online || (query.isError && query.error instanceof ApiClientError && query.error.code === "NETWORK_ERROR");
 
   return (
-    <div className="lg:grid lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start lg:gap-4 lg:pb-10 xl:grid-cols-[300px_minmax(0,1fr)_320px]">
+    <div className="lg:grid lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start lg:gap-6 lg:pb-10">
       <ShellHeader className="border-b-0 bg-transparent px-0 pb-0 backdrop-blur-none lg:sticky lg:top-20 lg:z-10 lg:mt-4 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:overscroll-contain lg:[scrollbar-width:thin] lg:rounded-3xl lg:border-b lg:bg-card lg:px-4 lg:shadow-soft lg:ring-1 lg:ring-border lg:[&>div]:py-5">
         {/* Mobile green hero header */}
         <div className="-mx-4 bg-primary px-4 pt-3 pb-8 text-primary-foreground rounded-b-3xl lg:hidden">
@@ -572,7 +571,7 @@ export function DiscoverScreen() {
                     </button>
                   }
                 />
-                <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0 2xl:grid-cols-4 lg:[&>*:nth-child(n+10)]:hidden 2xl:[&>*:nth-child(n+9)]:hidden">
+                <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0 xl:grid-cols-4 lg:[&>*:nth-child(n+7)]:hidden xl:[&>*:nth-child(n+9)]:hidden">
                   {sections.urgent.map((b) => (
                     <DealTile
                       key={b.batch_id}
@@ -608,7 +607,7 @@ export function DiscoverScreen() {
                     </button>
                   }
                 />
-                <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0 2xl:grid-cols-4 lg:[&>*:nth-child(n+10)]:hidden 2xl:[&>*:nth-child(n+9)]:hidden">
+                <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0 xl:grid-cols-4 lg:[&>*:nth-child(n+7)]:hidden xl:[&>*:nth-child(n+9)]:hidden">
                   {sections.ceban.map((b) => (
                     <DealTile
                       key={b.batch_id}
@@ -666,12 +665,6 @@ export function DiscoverScreen() {
         <HungerAlertBanner />
         {!showMatches && <ImpactSlot />}
       </div>
-      {/* xl+: the same warung on the map, beside the list. */}
-      <aside className="hidden xl:sticky xl:top-20 xl:mt-4 xl:block" aria-label="Peta sekitar">
-        {sections.merchants.length > 0 && (
-          <NearbyMapCard merchants={sections.merchants} center={{ lat: params.lat, lng: params.lng }} radiusM={params.radius_m} />
-        )}
-      </aside>
       {dialog}
       {sheet}
     </div>
