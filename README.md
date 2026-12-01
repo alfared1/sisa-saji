@@ -1,8 +1,8 @@
-# Sisa-Saji
+# Larisin
 
-Aplikasi web (PWA) untuk menyelamatkan porsi makanan surplus dari warung di sekitar kampus.
+Aplikasi web (PWA) untuk memesan porsi berlebih dari restoran, kafe, toko roti, dan warung di sekitar pembeli.
 
-Sisa-Saji menghubungkan warung makan / UMKM kuliner dengan pembeli (terutama mahasiswa) dalam radius **2 km** untuk menyelamatkan porsi makanan surplus menjelang jam tutup (**20.00–23.00 WIB**). Warung memasang sisa porsi dengan isi menu yang jelas dan harga pemulihan yang turun otomatis menjelang tutup, pembeli mengunci porsinya lalu membayar lewat QRIS atau tunai di warung, kemudian **mengambil sendiri** makanannya di warung dengan tiket QR / kode `SJ-XXXX`. Setiap porsi yang diambil dihitung dampaknya: gram pangan yang terselamatkan, kg CO₂e yang dihindari, dan rupiah yang dihemat.
+Larisin menghubungkan mitra kuliner dengan pembeli dalam radius **2 km** untuk menyelamatkan porsi makanan surplus menjelang jam tutup (**20.00–23.00 WIB**). Warung memasang sisa porsi dengan isi menu yang jelas dan harga pemulihan yang turun otomatis menjelang tutup, pembeli mengunci porsinya lalu membayar lewat QRIS atau tunai di warung, kemudian **mengambil sendiri** makanannya di warung dengan tiket QR / kode `SJ-XXXX`. Setiap porsi yang diambil dihitung dampaknya: gram pangan yang terselamatkan, kg CO₂e yang dihindari, dan rupiah yang dihemat.
 
 - **100% ambil sendiri.** Tidak ada kurir, jadi margin warung tetap utuh dan tidak ada emisi logistik.
 - **Dua modul inti:** *Dynamic Discount Optimizer*, aturan harga yang menaikkan diskon bertahap dari 50% ke 70% menjelang tutup tanpa pernah turun di bawah harga lantai, dan *Surplus Prediction Engine*, model LightGBM yang memperkirakan porsi sisa per warung dan menu dari histori penjualan.
@@ -34,7 +34,7 @@ npm run demo
 4. `next build` bila build belum ada atau sumber kode berubah (**run pertama ±1–3 menit**);
 5. `next start` (mode produksi, dengan secret asli) + worker terjadwal, lalu menampilkan URL dan akun demo.
 
-Setelah muncul **"Sisa-Saji siap!"**, buka <http://localhost:3000/welcome>. Log diberi awalan per proses (`[db]`, `[web]`, `[worker]`, …); baris `[worker] … [job] minute ok` muncul tiap menit. Status database, PostGIS, dan worker bisa dicek di <http://localhost:3000/api/v1/health>.
+Setelah muncul **"Larisin siap!"**, buka <http://localhost:3000/welcome>. Log diberi awalan per proses (`[db]`, `[web]`, `[worker]`, …); baris `[worker] … [job] minute ok` muncul tiap menit. Status database, PostGIS, dan worker bisa dicek di <http://localhost:3000/api/v1/health>.
 
 **Menghentikan demo:** tekan **Ctrl+C** di jendela demo, atau (Windows) klik dua kali **`stop-demo.cmd`**. Script stop membaca file PID yang ditulis `npm run demo` (`node_modules/.cache/sisa-saji/demo-<port>.json`) dan hanya menghentikan proses demo itu (database, web, worker). Bila file PID tidak ada (mis. server dijalankan manual), script mencari proses `node` yang baris perintahnya memuat path folder repo ini; proses Node lain di komputer tidak disentuh. `stop-demo.cmd --dry-run` hanya menampilkan daftar proses yang akan dihentikan.
 
@@ -243,12 +243,12 @@ Migrasi `0009_research_update` menonaktifkan semua menu paket kejutan dan mengak
 
 ## Uji coba lapangan (warung sungguhan)
 
-Mode ini untuk menguji Sisa-Saji di warung nyata di tengah data demo, dengan hasil yang dipisahkan dan bisa dipertanggungjawabkan.
+Mode ini untuk menguji Larisin di warung nyata di tengah data demo, dengan hasil yang dipisahkan dan bisa dipertanggungjawabkan.
 
 **Aktifkan kode masuk asli dulu** (lihat [Kode masuk lewat WhatsApp/email](#kode-masuk-lewat-whatsappemail)). Selama kode OTP tampil di layar, siapa pun yang tahu nomor HP pemilik warung bisa masuk sebagai dia, jadi aplikasi menolak warung bergabung ke uji coba dan menolak login OTP ke akun warung uji coba dan pembelinya.
 
 1. Isi `PILOT_INVITE_CODE` (min. 8 karakter) di `.env` atau environment Vercel, lalu bagikan kodenya ke warung yang ikut.
-2. Pemilik warung mendaftar seperti biasa, lalu membuka **Pengaturan → Uji coba lapangan**, memasukkan kodenya, dan mengisi perkiraan berapa porsi biasanya **dibuang** per malam sebelum memakai Sisa-Saji (angka pembanding, tidak bisa diubah setelah disimpan). Warung mendapat label "Warung uji coba".
+2. Pemilik warung mendaftar seperti biasa, lalu membuka **Pengaturan → Uji coba lapangan**, memasukkan kodenya, dan mengisi perkiraan berapa porsi biasanya **dibuang** per malam sebelum memakai Larisin (angka pembanding, tidak bisa diubah setelah disimpan). Warung mendapat label "Warung uji coba".
 3. Pembeli memesan seperti biasa, tetapi **membayar langsung di warung** (tunai atau QRIS warung) saat mengambil: tanpa layar QRIS simulasi, tanpa biaya layanan, tanpa voucher. Di warung lain cara bayar ini bisa dipilih ("Bayar Tunai di Warung"); di warung uji coba hanya cara ini yang ada, dan akun demo tidak bisa memesan di sana. Tiket menahan porsi paling lama 30 menit (`PAY_AT_WARUNG_HOLD_MINUTES`) dan tidak pernah melewati batas waktu ambil; lewat dari itu tiket kedaluwarsa dan porsinya kembali ke stok. Pembeli bisa membatalkan sebelum mengambil, dan warung bisa membatalkan tiket yang belum dibayar dari layar Pesanan: "Stok habis" kapan saja, "Tidak datang" baru di 15 menit terakhir masa tahan (`PAY_AT_WARUNG_NO_SHOW_LAST_MINUTES`), karena pembatalan itu dihitung sebagai tiket tidak diambil pembeli. Pembeli yang 2 kali tidak mengambil tiket di warung uji coba dalam 7 hari tidak bisa membuat tiket baru di sana dulu. Satu tiket paling banyak 3 porsi. Hanya warung uji coba yang foto etalasenya tampil ke semua orang (badge "Foto asli etalase pukul 19.45 WIB") dan yang memicu Notifikasi Jam Lapar per acara.
 4. Warung memindai QR atau kode `SJ-XXXX` seperti biasa. Layar verifikasi menampilkan jumlah yang harus ditagih.
 5. Setiap malam setelah tutup, warung mengisi kartu **Sisa setelah tutup** di dasbor: porsi yang tetap tidak laku dibagikan, jadi pakan ternak atau maggot, dikompos, atau dibuang. Laporan bisa diisi untuk tadi malam atau malam ini (`PUT /api/v1/merchant/leftovers`).
@@ -283,12 +283,12 @@ Sebelum mengundang warung sungguhan, kode OTP harus benar-benar dikirim ke pemil
 
 1. **Email lewat Gmail (tanpa domain sendiri):** pakai akun Gmail khusus untuk aplikasi (mis. `kode.sisasaji@gmail.com`), bukan Gmail pribadi.
    1. Di akun itu, nyalakan **Verifikasi 2 Langkah** (Akun Google → Keamanan). Sandi aplikasi baru tersedia setelah ini aktif.
-   2. Buka [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords), buat sandi aplikasi bernama mis. "Sisa-Saji", lalu salin 16 hurufnya. Boleh ditempel beserta spasinya (`abcd efgh ijkl mnop`), spasinya dibuang otomatis.
+   2. Buka [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords), buat sandi aplikasi bernama mis. "Larisin", lalu salin 16 hurufnya. Boleh ditempel beserta spasinya (`abcd efgh ijkl mnop`), spasinya dibuang otomatis.
    3. Di Vercel (Project Settings → Environment Variables, lingkungan **Production**), isi `SMTP_USER` dengan alamat Gmail tadi dan `SMTP_PASS` dengan sandi aplikasinya.
    4. Kalau belum punya domain terverifikasi di Resend, **hapus `RESEND_API_KEY` dan `OTP_EMAIL_FROM`**. Selama `SMTP_USER`/`SMTP_PASS` terisi, Resend memang tidak dipakai, tapi lebih rapi dihapus.
-   5. Email terkirim dari alamat Gmail itu dengan nama "Sisa-Saji" (`SMTP_FROM_NAME`). Gmail selalu memakai alamat akunnya sebagai pengirim, jadi `OTP_EMAIL_FROM` tidak berlaku di sini. Batas Gmail sekitar **500 email per hari**; lewat dari itu Gmail menolak sampai keesokan harinya, dan halaman login mengarahkan pengguna ke WhatsApp.
+   5. Email terkirim dari alamat Gmail itu dengan nama "Larisin" (`SMTP_FROM_NAME`). Gmail selalu memakai alamat akunnya sebagai pengirim, jadi `OTP_EMAIL_FROM` tidak berlaku di sini. Batas Gmail sekitar **500 email per hari**; lewat dari itu Gmail menolak sampai keesokan harinya, dan halaman login mengarahkan pengguna ke WhatsApp.
    6. Mengganti sandi akun Google membatalkan semua sandi aplikasinya: buat yang baru dan perbarui `SMTP_PASS`.
-2. **Email lewat Resend (kalau punya domain):** buat API key di [resend.com](https://resend.com), verifikasi domain pengirim, lalu isi `RESEND_API_KEY` dan `OTP_EMAIL_FROM` (mis. `Sisa-Saji <kode@domainmu.id>`). Tanpa domain terverifikasi, Resend menolak semua alamat tujuan selain pemilik akunnya. Kalau `SMTP_USER`/`SMTP_PASS` juga diisi, SMTP yang dipakai.
+2. **Email lewat Resend (kalau punya domain):** buat API key di [resend.com](https://resend.com), verifikasi domain pengirim, lalu isi `RESEND_API_KEY` dan `OTP_EMAIL_FROM` (mis. `Larisin <kode@domainmu.id>`). Tanpa domain terverifikasi, Resend menolak semua alamat tujuan selain pemilik akunnya. Kalau `SMTP_USER`/`SMTP_PASS` juga diisi, SMTP yang dipakai.
 3. **WhatsApp (Fonnte):** hubungkan nomor WhatsApp pengirim di [fonnte.com](https://fonnte.com), lalu isi `FONNTE_TOKEN` dengan token perangkatnya.
 4. Set `OTP_DEV_MODE=false` dan deploy ulang (variabel yang baru diisi baru terbaca setelah deploy ulang). Cukup satu penyedia; kanal yang belum punya penyedia menjawab "Kode lewat WhatsApp belum tersedia. Masuk dengan email dulu." (atau sebaliknya).
 5. Cek: minta kode untuk nomor/email sendiri. Kode tidak boleh muncul di layar dan harus masuk ke WhatsApp/email (cek juga folder Spam). Setelah itu **Pengaturan → Uji coba lapangan** baru menerima kode undangan. Kalau email tidak jalan, buka Vercel → Logs: galat `Invalid environment variable SMTP_…` berarti variabelnya salah ketik atau baru satu yang terisi (mis. `SMTP_USER` tanpa `@gmail.com`, atau `SMTP_PASS` belum diisi). Selama itu hanya login email yang mati; login WhatsApp dan sesi yang sudah ada tetap jalan. Perbaiki variabelnya lalu deploy ulang.
@@ -323,7 +323,7 @@ Salin dari [.env.example](.env.example) atau jalankan `npm run setup:secrets`.
 | `PAYMENT_WEBHOOK_SECRET` | produksi | HMAC-SHA512 webhook pembayaran, min. 32 karakter |
 | `OTP_DEV_MODE` | – | `true` = kode OTP tampil di layar (demo). Wajib `false` sebelum ada warung sungguhan |
 | `SMTP_USER`, `SMTP_PASS` | – | Kirim kode OTP lewat email dari kotak surat SMTP, mis. Gmail + sandi aplikasi (spasi di sandi dibuang). Keduanya harus diisi. Didahulukan dari Resend |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM_NAME` | – | Opsional. Default `smtp.gmail.com`, `465` (TLS langsung; port lain memakai STARTTLS), nama pengirim `Sisa-Saji` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM_NAME` | – | Opsional. Default `smtp.gmail.com`, `465` (TLS langsung; port lain memakai STARTTLS), nama pengirim `Larisin` |
 | `RESEND_API_KEY`, `OTP_EMAIL_FROM` | – | Kirim kode OTP lewat email (Resend, butuh domain terverifikasi). Keduanya harus diisi. Tidak dipakai bila `SMTP_USER`/`SMTP_PASS` terisi |
 | `FONNTE_TOKEN` | – | Kirim kode OTP lewat WhatsApp (Fonnte) |
 | `PAYMENT_PROVIDER` | – | `simulator` (satu-satunya provider saat ini) |

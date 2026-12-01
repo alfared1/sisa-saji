@@ -5,7 +5,7 @@ import { OrdersScreen } from "@/components/customer/orders/orders-screen";
 
 export const metadata: Metadata = {
   title: "Pesanan",
-  description: "Tiket pengambilan aktif dan riwayat pesanan Sisa-Saji.",
+  description: "Tiket pengambilan aktif dan riwayat pesanan Larisin.",
 };
 
 export default function OrdersPage() {

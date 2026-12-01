@@ -1,5 +1,5 @@
 /**
- * Sisa-Saji REST API v1 contract — shared by route handlers (validation) and the
+ * Larisin REST API v1 contract — shared by route handlers (validation) and the
  * frontend (types). Client-safe: imports only zod.
  *
  * Conventions
@@ -353,7 +353,7 @@ export type PilotAvailability = {
 
 /**
  * POST /api/v1/merchant/pilot: join the field pilot with the team's invite code, stating how
- * many portions were usually THROWN AWAY per night before Sisa-Saji (not everything left over:
+ * many portions were usually THROWN AWAY per night before Larisin (not everything left over:
  * the nightly reports' "discarded" count is compared with it). Self-reported by the warung.
  * 403 while PilotAvailability is not all clear. → MerchantMeResponse
  */
@@ -433,7 +433,7 @@ export type PilotStats = {
   leftovers: LeftoverCounts & {
     nights_reported: number;
     /**
-     * Fewer portions thrown away than before Sisa-Saji, in percent: 1 − discarded ÷
+     * Fewer portions thrown away than before Larisin, in percent: 1 − discarded ÷
      * (baseline × nights reported), over warung that gave a baseline. Both sides count only
      * portions thrown away (the baseline asks how many were usually thrown away per night).
      * Null until one has.

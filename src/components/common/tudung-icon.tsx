@@ -2,7 +2,7 @@ import type { SVGProps } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * The tudung saji (woven food cover) from the logo as a line icon, drawn on the same 24px grid and
+ * The tudung saji (woven food cover) as a line icon, drawn on the same 24px grid and
  * stroke as lucide so it sits next to lucide icons. Used where the product itself is the subject:
  * the active-order bar, the portion-locked moment, the collected order.
  */

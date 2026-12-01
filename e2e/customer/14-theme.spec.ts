@@ -69,7 +69,7 @@ test.describe("theme (Terang / Gelap / Sistem)", () => {
 
     // A client-side navigation re-renders the theme-color tags; the bar must stay dark.
     // Wait for the guest card first: until the session settles, the menu rows move down.
-    await expect(page.getByText("Masuk ke Sisa-Saji", { exact: true })).toBeVisible();
+    await expect(page.getByText("Masuk ke Larisin", { exact: true })).toBeVisible();
     await page.getByRole("link", { name: /^Tur aplikasi/ }).click();
     await expect(page).toHaveURL(/\/tour(\?|$)/);
     await expectDark(page, true);

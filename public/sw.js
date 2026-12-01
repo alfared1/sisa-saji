@@ -1,4 +1,4 @@
-/* Sisa-Saji service worker (hand-written, no build step).
+/* Larisin service worker (hand-written, no build step).
  *
  * Caches:
  *   shell   – precached "/", "/offline", "/discover"
@@ -246,13 +246,13 @@ self.addEventListener("push", (event) => {
   } catch {
     data = { body: event.data ? event.data.text() : "" };
   }
-  const title = data.title || "Sisa-Saji";
+  const title = data.title || "Larisin";
   const url = typeof data.url === "string" && data.url.startsWith("/") ? data.url : "/discover";
   event.waitUntil(
     self.registration.showNotification(title, {
       body: data.body || "Ada surplus makanan baru di sekitarmu.",
-      icon: "/icons/icon-192.png",
-      badge: "/icons/badge-96.png",
+      icon: "/icons/icon-192.png?v=larisin",
+      badge: "/icons/badge-96.png?v=larisin",
       tag: data.tag || undefined,
       renotify: Boolean(data.tag),
       lang: "id",

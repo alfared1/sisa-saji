@@ -67,7 +67,7 @@ export function ImpactStats() {
             <StatTile value={fmt(s.total_food_saved_grams / 1000, 1)} unit="kg" label="pangan diselamatkan" />
             <StatTile value={fmt(s.total_co2_avoided_grams / 1000, 1)} unit="kg" label="emisi CO₂e dicegah" />
             <StatTile value={fmt(s.total_orders_completed)} label="pesanan diambil" />
-            <StatTile value={fmt(s.active_merchants)} label="warung buka" />
+            <StatTile value={fmt(s.active_merchants)} label="mitra buka" />
           </div>
           <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
             {s.is_demo_data
@@ -83,7 +83,7 @@ export function ImpactStats() {
   );
 }
 
-/* ----------------------------- "Dari Beranda sampai pintu warung" ----------------------------- */
+/* ----------------------------- "Cara memesan dan mengambil porsi" ----------------------------- */
 
 /** Small, static pictures of the real screens; hidden from screen readers (the captions say it). */
 function MenuCardPreview() {
@@ -158,12 +158,12 @@ const STEPS = [
   },
   {
     title: `Kunci porsi, bayar QRIS dalam ${LOCK_MINUTES} menit`,
-    body: `Porsimu ditahan selama kamu bayar. Lewat dari ${LOCK_MINUTES} menit, porsi kembali ke warung.`,
+    body: `Porsimu ditahan selama kamu bayar. Lewat dari ${LOCK_MINUTES} menit, porsi tersedia kembali.`,
     preview: <LockPreview />,
   },
   {
-    title: "Tunjukkan tiket di warung",
-    body: "Tunjukkan QR atau kode tiket sebelum warung tutup. Tiket tersimpan di HP, bisa dibuka tanpa sinyal.",
+    title: "Tunjukkan tiket saat mengambil pesanan",
+    body: "Tunjukkan QR atau kode tiket sebelum mitra tutup. Tiket tersimpan di HP, bisa dibuka tanpa sinyal.",
     preview: <TicketPreview />,
   },
 ] as const;
@@ -173,7 +173,7 @@ function HowItWorks() {
     <section id="cara-kerja" aria-labelledby="cara-kerja-title" className="scroll-mt-4 border-y border-border bg-surface">
       <div className="mx-auto w-full max-w-6xl px-4 py-14 lg:px-8">
         <h2 id="cara-kerja-title" className="text-2xl font-bold sm:text-3xl">
-          Dari Beranda sampai pintu warung
+          Cara memesan dan mengambil porsi
         </h2>
         <p className="mt-2 text-muted-foreground">Tiga langkah, semuanya kamu lakukan sendiri. Contoh tampilannya di HP:</p>
         <ol className="mt-8 grid gap-8 md:grid-cols-3 md:gap-6">
@@ -255,9 +255,9 @@ function ForWarung() {
       <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
         <div>
           <h2 id="untuk-warung-title" className="text-2xl font-bold text-balance sm:text-3xl">
-            Untuk warung: porsi sisa jadi pemasukan
+            Jual porsi berlebih bersama Larisin
           </h2>
-          <p className="mt-2 text-muted-foreground">Pemilik warung menyiapkan sisa jualan, Sisa-Saji mengatur harganya sampai warung tutup.</p>
+          <p className="mt-2 text-muted-foreground">Pasang menu dan jumlah porsi yang masih tersedia. Larisin menyesuaikan harga menjelang jam tutup sesuai batas yang kamu tentukan.</p>
           <ul className="mt-6 divide-y divide-border border-y border-border">
             {MERCHANT_POINTS.map(([lead, rest]) => (
               <li key={lead} className="py-3.5 leading-relaxed">
@@ -277,7 +277,7 @@ function ForWarung() {
             href="/auth/login?role=MERCHANT"
             className="mt-6 inline-flex h-12 items-center rounded-xl bg-primary px-6 font-semibold text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50"
           >
-            Daftarkan warung
+            Daftar jadi mitra
           </Link>
         </div>
         <PublishPreview />
@@ -327,21 +327,21 @@ export function WelcomeView() {
       <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-10 px-4 pt-6 pb-14 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-14 lg:px-8 lg:pt-12">
         <section>
           <h1 className="text-[2.2rem] leading-[1.08] font-bold text-balance sm:text-5xl lg:text-6xl">
-            Makan malam dari warung di sekitarmu, harganya turun sebelum tutup.
+            Temukan porsi enak di sekitarmu dengan harga lebih hemat.
           </h1>
-          <p className="mt-4 text-lg text-muted-foreground">Ambil sendiri di warung. Tanpa kurir, tanpa biaya antar.</p>
+          <p className="mt-4 text-lg text-muted-foreground">Pilih porsi berlebih dari restoran, kafe, toko roti, atau warung. Pesan di Larisin, lalu ambil di lokasi mitra.</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
               href="/discover"
               className="inline-flex h-12 items-center rounded-xl bg-primary px-6 font-semibold text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50"
             >
-              Lihat menu malam ini
+              Lihat menu sekitar
             </Link>
             <Link
               href="/auth/login?role=MERCHANT"
               className="inline-flex h-12 items-center rounded-xl border border-input bg-card px-6 font-semibold outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
             >
-              Daftarkan warung
+              Daftar jadi mitra
             </Link>
           </div>
           <p className="mt-4 text-sm text-muted-foreground">Tamu boleh melihat menu. Masuk hanya perlu saat mengunci porsi.</p>

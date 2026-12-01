@@ -37,5 +37,5 @@ export default function RootRedirectPage() {
     }
   }, [isLoading, isError, user, router]);
 
-  return <AppSplash label="Menyiapkan Sisa-Saji…" />;
+  return <AppSplash label="Menyiapkan Larisin…" />;
 }

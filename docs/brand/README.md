@@ -1,6 +1,10 @@
-# Logo Sisa-Saji
+# Logo Larisin
 
-## Arti logo
+Ikon aplikasi menggunakan dua sendok hijau dan daun di atas latar putih. Aset sumber ada di [ikon Larisin 512 px](../../public/icons/icon-512.png). Nama Larisin ditampilkan di samping simbol pada header aplikasi.
+
+## Arsip identitas Sisa-Saji
+
+### Arti logo
 
 Logo Sisa-Saji adalah **tudung saji**: penutup anyaman yang dipakai di warung dan rumah di seluruh Indonesia untuk menjaga makanan yang sudah disajikan. Bentuknya lebar dan landai seperti tudung saji aslinya.
 
@@ -9,7 +13,7 @@ Logo Sisa-Saji adalah **tudung saji**: penutup anyaman yang dipakai di warung da
 - **Daun di puncaknya** melambangkan dampak lingkungan. Setiap porsi yang diselamatkan mencegah sekitar 0,5 kg emisi CO₂e.
 - **Piring oranye** adalah makanan yang disajikan, sekaligus warna harga dan diskon di aplikasi.
 
-## Berkas
+### Berkas
 
 | Berkas | Untuk |
 | :--- | :--- |
@@ -21,9 +25,9 @@ Logo Sisa-Saji adalah **tudung saji**: penutup anyaman yang dipakai di warung da
 | `sisa-saji-mark-white.svg` | Satu warna putih, untuk di atas foto atau latar hijau |
 | `sisa-saji-mark-green.svg` | Satu warna hijau, untuk cetak satu warna |
 
-PNG berlatar transparan. Logo di aplikasi (komponen `LogoMark` dan ikon PWA) memakai path yang sama, di `src/components/common/logo.tsx`.
+PNG berlatar transparan. Berkas di bawah nama `sisa-saji-*` merupakan aset identitas lama.
 
-## Warna
+### Warna
 
 | Warna | Hex | Peran |
 | :--- | :--- | :--- |
@@ -34,7 +38,7 @@ PNG berlatar transparan. Logo di aplikasi (komponen `LogoMark` dan ikon PWA) mem
 
 Huruf: **Plus Jakarta Sans ExtraBold**. Kata "Sisa" berwarna gelap (`#1D2B22`), "-Saji" hijau tua (`#005E2F`); di latar gelap "Sisa" krem (`#F4F1EA`) dan "-Saji" hijau terang (`#4ADE80`).
 
-## Aturan pakai
+### Aturan pakai
 
 - Beri ruang kosong di sekeliling logo minimal setinggi daun di puncak tudung.
 - Versi satu warna (putih atau hijau) memakai siluet tanpa anyaman, supaya tetap bersih di ukuran kecil dan cetak satu warna.

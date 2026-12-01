@@ -13,7 +13,7 @@ import { loginContextAs } from "../helpers";
 
 const ROLE_GROUP = "Pilih peran";
 
-const carousel = (page: Page) => page.getByRole("region", { name: "Tur Sisa-Saji", exact: true });
+const carousel = (page: Page) => page.getByRole("region", { name: "Tur Larisin", exact: true });
 
 /** The slide labelled "<n> dari <total>". */
 const slide = (page: Page, n: number, total: number) =>
@@ -221,7 +221,7 @@ test.describe("product tour", () => {
 
     await page.goto("/profile");
     // Wait for the guest card: until the session settles, the menu rows move down under the bottom nav.
-    await expect(page.getByText("Masuk ke Sisa-Saji", { exact: true })).toBeVisible();
+    await expect(page.getByText("Masuk ke Larisin", { exact: true })).toBeVisible();
     await page.getByRole("link", { name: /^Tur aplikasi/ }).click();
     await expect(page).toHaveURL(/\/tour(\?|$)/);
     await expect(carousel(page)).toBeVisible();

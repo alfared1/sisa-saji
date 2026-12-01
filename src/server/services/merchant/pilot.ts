@@ -47,7 +47,7 @@ export async function getPilotAvailability(db: Db, merchantId: string): Promise<
 
 /**
  * Joins the pilot. `baselineLeftoverPortions` is the owner's estimate of portions usually
- * THROWN AWAY per night before Sisa-Saji (self-reported); the nightly reports' discarded
+ * THROWN AWAY per night before Larisin (self-reported); the nightly reports' discarded
  * portions are compared with it.
  *
  * Refused while login codes are shown on screen (OTP_DEV_MODE, no WhatsApp/email provider):

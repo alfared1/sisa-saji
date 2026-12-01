@@ -421,7 +421,7 @@ function buildAll(now: Date, secret: string) {
   rows.users.push({
     id: randomUUID(),
     role: "ADMIN",
-    fullName: "Admin Sisa-Saji",
+    fullName: "Admin Larisin",
     email: "admin@sisasaji.test",
     phoneNumber: "+6281100000001",
   });

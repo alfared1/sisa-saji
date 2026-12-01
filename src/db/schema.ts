@@ -1,5 +1,5 @@
 /**
- * Sisa-Saji database schema (PostgreSQL 16+ / PostGIS).
+ * Larisin database schema (PostgreSQL 16+ / PostGIS).
  * Source of truth: blueprint_sisa_saji.md §2.1.
  *
  * TypeScript keys are camelCase; the client and drizzle-kit both use
@@ -184,7 +184,7 @@ export const merchants = pgTable(
     pilotJoinedAt: timestamp({ withTimezone: true }),
     /**
      * Owner's estimate, given when joining the pilot, of how many portions were usually
-     * left over per night before Sisa-Saji. Set once and never changed, so the waste
+     * left over per night before Larisin. Set once and never changed, so the waste
      * reduction in the pilot results compares against a fixed baseline.
      */
     pilotBaselineLeftoverPortions: integer(),

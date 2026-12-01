@@ -57,7 +57,7 @@ function LeftoverSection({ l }: { l: PilotStats["leftovers"] }) {
         Sampah warung
       </h2>
       <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-        Dilaporkan sendiri oleh warung, tidak diperiksa tim Sisa-Saji.
+        Dilaporkan sendiri oleh warung, tidak diperiksa tim Larisin.
       </p>
       {l.nights_reported === 0 ? (
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -328,11 +328,11 @@ export function PilotResultsView() {
               .
             </li>
             <li>
-              Saat bergabung, pemilik warung memperkirakan berapa porsi biasanya dibuang per malam sebelum memakai Sisa-Saji.
+              Saat bergabung, pemilik warung memperkirakan berapa porsi biasanya dibuang per malam sebelum memakai Larisin.
               Angka ini tidak bisa diubah setelah disimpan.
             </li>
             <li>
-              Setiap malam, warung melaporkan sendiri ke mana porsi yang tidak laku pergi. Tim Sisa-Saji tidak memeriksa angka
+              Setiap malam, warung melaporkan sendiri ke mana porsi yang tidak laku pergi. Tim Larisin tidak memeriksa angka
               ini di lapangan.
             </li>
             <li>

@@ -111,7 +111,7 @@ function InstallRow() {
       <LinkRow
         icon={SmartphoneIcon}
         label="Aplikasi sudah terpasang"
-        hint="Kamu memakai Sisa-Saji versi aplikasi"
+        hint="Kamu memakai Larisin versi aplikasi"
         trailing={<CheckIcon className="size-5 text-primary" />}
       />
     );
@@ -125,7 +125,7 @@ function InstallRow() {
         onClick={async () => {
           if (canInstall) {
             const r = await promptInstall();
-            if (r === "accepted") toast.success("Sisa-Saji sudah terpasang di perangkatmu");
+            if (r === "accepted") toast.success("Larisin sudah terpasang di perangkatmu");
           } else setShowHint((v) => !v);
         }}
       />
@@ -253,7 +253,7 @@ export function ProfileScreen() {
         ) : !user ? (
           <div className="rounded-3xl bg-card shadow-soft ring-1 ring-border lg:col-start-1 lg:row-start-2">
             <LoginCta
-              title="Masuk ke Sisa-Saji"
+              title="Masuk ke Larisin"
               description="Simpan tiket pengambilan, lacak dampakmu, dan ikuti warung favorit."
               next="/profile"
               icon={<UserRoundIcon className="size-9 text-primary" />}
@@ -343,7 +343,7 @@ export function ProfileScreen() {
               href="/tour"
               icon={CompassIcon}
               label="Tur aplikasi"
-              hint="Cara pakai Sisa-Saji dalam 1 menit"
+              hint="Cara pakai Larisin dalam 1 menit"
             />
             <InstallRow />
           </div>
@@ -371,7 +371,7 @@ export function ProfileScreen() {
             <LogOutIcon className="size-4" /> Keluar
           </Button>
         )}
-        <p className="text-center text-[11px] text-muted-foreground lg:col-span-2 lg:row-start-6 lg:pt-6">Sisa-Saji · Selamatkan makanan, hemat uang</p>
+        <p className="text-center text-[11px] text-muted-foreground lg:col-span-2 lg:row-start-6 lg:pt-6">Larisin · Selamatkan makanan, hemat uang</p>
       </div>
 
       <ConfirmDialog

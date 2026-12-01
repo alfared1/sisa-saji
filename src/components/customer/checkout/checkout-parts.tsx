@@ -602,7 +602,7 @@ export function VoucherSelectorSheet({
     <ResponsiveSheet open={open} onOpenChange={onOpenChange}>
       <ResponsiveSheetContent className="mx-auto max-w-md rounded-t-3xl">
         <ResponsiveSheetHeader className="text-left">
-          <ResponsiveSheetTitle className="text-lg font-bold">Voucher Sisa-Saji</ResponsiveSheetTitle>
+          <ResponsiveSheetTitle className="text-lg font-bold">Voucher Larisin</ResponsiveSheetTitle>
           <ResponsiveSheetDescription>Potongan ditanggung platform, warung tetap menerima penuh.</ResponsiveSheetDescription>
         </ResponsiveSheetHeader>
         {/* pt-1: room for the first card's ring / focus ring inside the scroller. */}

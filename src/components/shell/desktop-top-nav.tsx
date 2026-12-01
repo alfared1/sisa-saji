@@ -33,7 +33,7 @@ export function DesktopTopNav({ pathname, tabs }: { pathname: string; tabs: read
       <div className={cn("mx-auto flex h-16 w-full items-center gap-4 px-8", DESKTOP_CONTENT_MAX_W)}>
         <Link
           href="/discover"
-          aria-label="Sisa-Saji, ke Beranda"
+          aria-label="Larisin, ke Beranda"
           className="shrink-0 rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <Logo markClassName="size-8" />

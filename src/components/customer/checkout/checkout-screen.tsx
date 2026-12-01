@@ -577,7 +577,7 @@ export function CheckoutScreen() {
                   <b className="font-semibold">Bayar langsung di warung</b> (tunai atau QRIS milik warung).
                 </p>
                 <p className="mt-1 text-muted-foreground">
-                  Warung ini ikut uji coba Sisa-Saji, jadi tanpa biaya layanan dan belum menerima voucher.
+                  Warung ini ikut uji coba Larisin, jadi tanpa biaya layanan dan belum menerima voucher.
                 </p>
               </div>
             ) : (

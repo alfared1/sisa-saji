@@ -236,7 +236,7 @@ export function MerchantScreen({ slug, openBatchId = null }: { slug: string; ope
   const share = async () => {
     if (!m) return;
     const url = `${window.location.origin}/warung/${m.slug}`;
-    const text = `${m.name} lagi buka porsi surplus diskon s/d ${m.max_discount_pct}% di Sisa-Saji`;
+    const text = `${m.name} lagi buka porsi surplus diskon s/d ${m.max_discount_pct}% di Larisin`;
     try {
       if (navigator.share) await navigator.share({ title: m.name, text, url });
       else {
@@ -383,7 +383,7 @@ export function MerchantScreen({ slug, openBatchId = null }: { slug: string; ope
                 </Button>
                 <Button asChild variant="outline" className="h-11 rounded-xl font-semibold">
                   <a
-                    href={whatsappUrl(m.whatsapp_number, `Halo ${m.name}, saya lihat porsi surplus di Sisa-Saji.`)}
+                    href={whatsappUrl(m.whatsapp_number, `Halo ${m.name}, saya lihat porsi surplus di Larisin.`)}
                     target="_blank"
                     rel="noreferrer"
                   >

@@ -103,7 +103,7 @@ export function DirectionsAndWhatsAppButtons({ order }: { order: OrderDetail }) 
   }, [qc, order.id]);
   const text = `Halo ${order.merchant.name}, saya ${order.customer.full_name} mau ambil pesanan ${order.order_number}${
     order.pickup_code ? ` (kode ${pickupCodeLabel(order)})` : ""
-  } dari Sisa-Saji.`;
+  } dari Larisin.`;
   return (
     <div>
       <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-2">

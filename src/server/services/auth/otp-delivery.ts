@@ -66,7 +66,7 @@ export type OtpDeliveryDeps = {
 export const RESEND_ENDPOINT = "https://api.resend.com/emails";
 export const FONNTE_ENDPOINT = "https://api.fonnte.com/send";
 const DEFAULT_TIMEOUT_MS = 10_000;
-const EMAIL_SUBJECT = "Kode masuk Sisa-Saji";
+const EMAIL_SUBJECT = "Kode masuk Larisin";
 
 /**
  * Providers from the environment. Never throws: a channel whose variables are set but
@@ -88,7 +88,7 @@ export function canDeliver(channel: OtpChannel, providers: OtpProviders): boolea
 /** Text sent to the user (Indonesian). */
 export function otpMessageText(code: string, expiresInSeconds: number): string {
   const minutes = Math.round(expiresInSeconds / 60);
-  return `Kode masuk Sisa-Saji kamu: ${code}. Berlaku ${minutes} menit. Jangan berikan kode ini kepada siapa pun.`;
+  return `Kode masuk Larisin kamu: ${code}. Berlaku ${minutes} menit. Jangan berikan kode ini kepada siapa pun.`;
 }
 
 /** "+6281234567890" → "+62812•••••890", "nama@kampus.ac.id" → "na•••@kampus.ac.id" (for logs). */
