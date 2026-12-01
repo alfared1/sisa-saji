@@ -30,9 +30,10 @@ export function LocationPill({
   variant = "default",
 }: {
   className?: string;
-  variant?: "default" | "compact";
+  variant?: "default" | "compact" | "inverted";
 }) {
   const compact = variant === "compact";
+  const inverted = variant === "inverted";
   const hydrated = useStoresHydrated();
   const label = useLocationStore((s) => s.label);
   const source = useLocationStore((s) => s.source);
@@ -52,6 +53,7 @@ export function LocationPill({
         className={cn(
           "group flex min-w-0 flex-1 items-center gap-2 rounded-2xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
           compact && "rounded-full py-1 pr-2 pl-1 transition-colors hover:bg-muted",
+          inverted && "rounded-xl py-0.5 pr-1 text-primary-foreground transition-opacity hover:opacity-90",
         )}
         aria-label={`Lokasi: ${shown}. Ubah lokasi`}
       >
@@ -59,17 +61,25 @@ export function LocationPill({
           className={cn(
             "inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-primary",
             compact && "size-8 rounded-full",
+            inverted && "size-8 rounded-xl bg-white/15 text-white",
           )}
         >
           <Icon className="size-4" />
         </span>
         <span className="min-w-0">
-          <span className={cn("block text-[11px] font-medium text-muted-foreground", compact && "truncate leading-tight")}>
-            Ambil di sekitar
+          <span
+            className={cn(
+              "block text-[11px] font-medium text-muted-foreground",
+              compact && "truncate leading-tight",
+              inverted && "flex items-center gap-1 text-white/80",
+            )}
+          >
+            {inverted ? "Atur Lokasi" : "Ambil di sekitar"}
+            {inverted && <ChevronDownIcon className="size-3 shrink-0" />}
           </span>
-          <span className={cn("flex items-center gap-1 text-sm font-semibold", compact && "leading-tight")}>
+          <span className={cn("flex items-center gap-1 text-sm font-semibold", compact && "leading-tight", inverted && "text-white")}>
             <span className={cn("truncate", !hydrated && "opacity-60")}>{shown}</span>
-            <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-y-px" />
+            {!inverted && <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-y-px" />}
           </span>
         </span>
       </button>
@@ -77,7 +87,10 @@ export function LocationPill({
       {!allIndonesia && (
         <DropdownMenu>
           <DropdownMenuTrigger
-            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-foreground px-3 text-xs font-semibold text-background tabular-nums outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className={cn(
+              "inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-foreground px-3 text-xs font-semibold text-background tabular-nums outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+              inverted && "bg-white/15 text-white ring-1 ring-white/25 hover:bg-white/20",
+            )}
             aria-label={`Radius ${formatRadius(radius)}. Ubah radius`}
           >
             {formatRadius(radius)}

@@ -64,25 +64,53 @@ export function DealTile({
           imageUrl={batch.image_url}
           photo={batch.photo}
           alt={batch.menu_name}
-          className="aspect-[2/1] w-full"
+          className="aspect-[4/3] w-full"
           noPhotoLabel
-        />
-        <div className="p-3">
-          <h3 className="line-clamp-2 text-base leading-snug font-semibold">{batch.menu_name}</h3>
-          {batch.contents.length || batch.lauk_options.length ? (
-            <LaukSummary batch={batch} lines={2} className="mt-1" />
-          ) : (
-            batch.description && <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{batch.description}</p>
+        >
+          {distance && (
+            <span className="absolute right-2 bottom-2 rounded-md bg-card/90 px-1.5 py-0.5 text-[10px] font-bold text-foreground tabular-nums shadow-xs backdrop-blur-xs">
+              {distance}
+            </span>
           )}
-          {!batch.full_portion && <p className="text-xs text-muted-foreground">Porsi lebih kecil</p>}
-          <p className="mt-2 truncate text-xs text-muted-foreground">{batch.merchant_name}</p>
-          {distance && <p className="text-xs text-muted-foreground">{distance}</p>}
-          <p className="mt-1 text-xs">Ambil sebelum <time dateTime={batch.pickup_end_time}>{formatClockId(batch.pickup_end_time)} WIB</time></p>
-          <div className="mt-2 flex min-h-11 flex-col justify-center pr-11">
-            <Money value={batch.selling_price_idr} className="text-lg font-bold text-deal" />
-            {batch.available_stock <= LOW_STOCK_THRESHOLD && (
-              <span className="text-xs text-muted-foreground">Sisa {batch.available_stock} porsi</span>
+          {flash && (
+            <span className="absolute top-2 right-2 animate-float-up rounded-full bg-deal px-2 py-1 text-[10px] font-semibold text-deal-foreground">
+              Harga turun!
+            </span>
+          )}
+        </FoodThumb>
+        <div className="space-y-1 p-3 pb-3.5">
+          <p
+            className={cn(
+              "text-[11px] leading-tight font-semibold",
+              batch.available_stock <= LOW_STOCK_THRESHOLD ? "text-urgent" : "text-primary",
             )}
+          >
+            {batch.available_stock <= LOW_STOCK_THRESHOLD
+              ? `Hampir habis · Sisa ${batch.available_stock}`
+              : `${batch.available_stock} tersedia`}
+          </p>
+          <h3 className="line-clamp-2 text-[13px] leading-snug font-bold">{batch.menu_name}</h3>
+          <p className="line-clamp-1 text-[11px] text-muted-foreground">{batch.merchant_name}</p>
+          {batch.contents.length || batch.lauk_options.length ? (
+            <LaukSummary batch={batch} lines={1} className="text-[11px]" />
+          ) : (
+            batch.description && <p className="line-clamp-1 text-[11px] text-muted-foreground">{batch.description}</p>
+          )}
+          <p className="text-[11px] text-muted-foreground">
+            Ambil sebelum <time dateTime={batch.pickup_end_time}>{formatClockId(batch.pickup_end_time)} WIB</time>
+          </p>
+          <div className="flex min-h-11 flex-col justify-center pr-11 pt-0.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {batch.discount_pct > 0 && (
+                <span className="rounded bg-deal-soft px-1.5 py-0.5 text-[10px] font-bold text-deal tabular-nums">
+                  {batch.discount_pct}%
+                </span>
+              )}
+              {batch.original_price_idr > batch.selling_price_idr && (
+                <Money value={batch.original_price_idr} className="text-[11px] text-muted-foreground line-through" />
+              )}
+            </div>
+            <Money value={batch.selling_price_idr} className="text-base font-extrabold text-foreground" />
           </div>
         </div>
       </Body>

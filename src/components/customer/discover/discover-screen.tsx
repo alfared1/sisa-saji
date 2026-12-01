@@ -90,6 +90,13 @@ import { cartMerchantFromBatch, customerKeys } from "../lib/queries";
 import { DynamicPriceMenuCard } from "../menu-card";
 import { HungerAlertBanner } from "../notifications/hunger-alert-banner";
 import { NearbyMapCard } from "./nearby-map-card";
+import {
+  CategoryIconGrid,
+  DiscoverPromoBanner,
+  DiscoverUserCard,
+  GlobalImpactFooterCard,
+  NearbyMerchantStrip,
+} from "./discover-home-widgets";
 import { RadiusSegmented, RailLabel, SegmentedRadio } from "./desktop-filters";
 import { QuickFilters } from "./quick-filters";
 import { useQuickOrder } from "../quick-order/quick-order-sheet";
@@ -344,10 +351,34 @@ export function DiscoverScreen() {
 
   return (
     <div className="lg:grid lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start lg:gap-4 lg:pb-10 xl:grid-cols-[300px_minmax(0,1fr)_320px]">
-      <ShellHeader className="pb-0 lg:sticky lg:top-20 lg:z-10 lg:mt-4 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:overscroll-contain lg:[scrollbar-width:thin] lg:rounded-3xl lg:bg-card lg:shadow-soft lg:ring-1 lg:ring-border lg:[&>div]:py-5">
+      <ShellHeader className="border-b-0 bg-transparent px-0 pb-0 backdrop-blur-none lg:sticky lg:top-20 lg:z-10 lg:mt-4 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:overscroll-contain lg:[scrollbar-width:thin] lg:rounded-3xl lg:border-b lg:bg-card lg:px-4 lg:shadow-soft lg:ring-1 lg:ring-border lg:[&>div]:py-5">
+        {/* Mobile green hero header */}
+        <div className="-mx-4 bg-primary px-4 pt-3 pb-8 text-primary-foreground rounded-b-3xl lg:hidden">
+          <div className="flex items-center justify-between gap-2">
+            <LocationPill variant="inverted" className="min-w-0 flex-1" />
+            <div className="flex shrink-0 items-center gap-1">
+              <Link
+                href="/map"
+                aria-label="Lihat peta"
+                className="inline-flex size-9 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25"
+              >
+                <MapIcon className="size-4" aria-hidden />
+              </Link>
+              <Link
+                href="/orders"
+                aria-label="Pesanan saya"
+                className="inline-flex size-9 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25"
+              >
+                <TicketIcon className="size-4" aria-hidden />
+              </Link>
+            </div>
+          </div>
+        </div>
+
         <h1 className="sr-only lg:not-sr-only lg:mb-4 lg:text-lg! lg:font-bold">Cari makanan surplus</h1>
-        <LocationPill className="lg:hidden" />
-        <div className="mt-3 flex items-center gap-2 lg:mt-0">
+
+        {/* Overlapping search bar on mobile; normal rail search on lg+ */}
+        <div className="-mt-6 flex items-center gap-2 lg:mt-0">
           <label className="relative flex h-11 min-w-0 flex-1 items-center">
             <span className="sr-only">Cari menu atau warung</span>
             <SearchIcon className="pointer-events-none absolute left-3.5 size-4 text-muted-foreground" aria-hidden />
@@ -358,8 +389,8 @@ export function DiscoverScreen() {
               value={search}
               maxLength={60}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari nasi, soto, roti…"
-              className="h-11 w-full rounded-2xl bg-muted/80 pr-10 pl-10 text-sm font-medium ring-1 ring-transparent transition outline-none placeholder:text-muted-foreground focus:bg-card focus:ring-ring/60 [&::-webkit-search-cancel-button]:hidden"
+              placeholder="Mau selamatkan makanan apa hari ini?"
+              className="h-11 w-full rounded-2xl bg-card pr-10 pl-10 text-sm font-medium shadow-card ring-1 ring-border transition outline-none placeholder:text-muted-foreground focus:ring-ring/60 lg:bg-muted/80 lg:shadow-none lg:ring-transparent lg:focus:bg-card [&::-webkit-search-cancel-button]:hidden"
             />
             {search && (
               <button
@@ -373,6 +404,7 @@ export function DiscoverScreen() {
             )}
           </label>
         </div>
+
         <div className="hidden lg:mt-5 lg:mb-2 lg:block">
           <RailLabel>Kategori</RailLabel>
         </div>
@@ -380,7 +412,7 @@ export function DiscoverScreen() {
           value={category}
           onChange={setCategory}
           categories={BUYER_MENU_CATEGORIES}
-          className="mt-2 lg:mx-0 lg:mt-0 lg:flex-wrap lg:gap-1.5 lg:overflow-visible lg:px-0"
+          className="hidden lg:mx-0 lg:mt-0 lg:flex lg:flex-wrap lg:gap-1.5 lg:overflow-visible lg:px-0"
         />
         <div className="hidden lg:mt-5 lg:mb-2 lg:block">
           <RailLabel>Filter cepat</RailLabel>
@@ -388,15 +420,22 @@ export function DiscoverScreen() {
         <QuickFilters
           value={quick}
           onChange={setQuick}
-          className="pb-3 lg:mx-0 lg:flex-wrap lg:gap-1.5 lg:overflow-visible lg:px-0 lg:pb-0"
+          className="pt-2.5 pb-1 lg:mx-0 lg:flex-wrap lg:gap-1.5 lg:overflow-visible lg:px-0 lg:pt-0 lg:pb-0"
         />
         <DesktopRail sort={sort} onSort={setSort} />
       </ShellHeader>
 
-      <div className="flex min-w-0 flex-col gap-3 px-4 pt-1 pb-6 lg:gap-8 lg:pt-6">
+      <div className="flex min-w-0 flex-col gap-4 px-4 pt-3 pb-6 lg:gap-8 lg:pt-6">
         <OfflineTicketBanner offline={offline} />
         <GeoPrompt />
 
+        {!showMatches && (
+          <div className="space-y-4 lg:hidden">
+            <DiscoverPromoBanner />
+            <DiscoverUserCard />
+            <CategoryIconGrid value={category} onChange={setCategory} />
+          </div>
+        )}
         {/* Live status + manual refresh */}
         <div className="-mb-2 flex items-center justify-between gap-2">
           <p className="flex min-w-0 items-center gap-2 text-xs font-semibold text-muted-foreground">
@@ -517,10 +556,19 @@ export function DiscoverScreen() {
               <section aria-labelledby="sec-urgent" className="space-y-3">
                 <SectionHeader
                   id="sec-urgent"
-                  title="Hampir Habis & Diskon Tertinggi"
+                  title="Favorit Pasti Diskon"
                   subtitle={`Segera tutup atau diskon ${HOT_DISCOUNT_PCT}% ke atas`}
                   icon={FlameIcon}
                   iconClassName="text-urgent"
+                  action={
+                    <button
+                      type="button"
+                      onClick={() => setQuick((prev) => ({ ...prev, discount: true }))}
+                      className="inline-flex h-7 shrink-0 items-center rounded-full bg-brand-soft px-3 text-xs font-semibold text-primary hover:bg-primary/15"
+                    >
+                      Semua
+                    </button>
+                  }
                 />
                 <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0 2xl:grid-cols-4 lg:[&>*:nth-child(n+10)]:hidden 2xl:[&>*:nth-child(n+9)]:hidden">
                   {sections.urgent.map((b) => (
@@ -529,21 +577,34 @@ export function DiscoverScreen() {
                       batch={b}
                       onAdd={addToCart}
                       onOpenDetail={() => openQuickOrder(b)}
-                      width="w-52 lg:w-auto"
+                      width="w-44 sm:w-48 lg:w-auto"
                     />
                   ))}
                 </div>
               </section>
             )}
 
+            {!showMatches && sections.merchants.length > 0 && (
+              <NearbyMerchantStrip merchants={sections.merchants} />
+            )}
+
             {!showMatches && sections.ceban.length > 0 && (
               <section aria-labelledby="sec-ceban" className="space-y-3">
                 <SectionHeader
                   id="sec-ceban"
-                  title={`Harga ceban, maksimal ${formatIdr(CEBAN_MAX_PRICE_IDR)}`}
+                  title={`Jajan hemat, maks ${formatIdr(CEBAN_MAX_PRICE_IDR)}`}
                   subtitle="Makan malam hemat akhir bulan"
                   icon={WalletIcon}
                   iconClassName="text-primary"
+                  action={
+                    <button
+                      type="button"
+                      onClick={() => setQuick((prev) => ({ ...prev, cheap: true }))}
+                      className="inline-flex h-7 shrink-0 items-center rounded-full bg-brand-soft px-3 text-xs font-semibold text-primary hover:bg-primary/15"
+                    >
+                      Semua
+                    </button>
+                  }
                 />
                 <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0 2xl:grid-cols-4 lg:[&>*:nth-child(n+10)]:hidden 2xl:[&>*:nth-child(n+9)]:hidden">
                   {sections.ceban.map((b) => (
@@ -552,7 +613,7 @@ export function DiscoverScreen() {
                       batch={b}
                       onAdd={addToCart}
                       onOpenDetail={() => openQuickOrder(b)}
-                      width="w-48 lg:w-auto"
+                      width="w-44 sm:w-48 lg:w-auto"
                     />
                   ))}
                 </div>
@@ -562,8 +623,8 @@ export function DiscoverScreen() {
             <section aria-labelledby="sec-near" className="space-y-3">
               <SectionHeader
                 id="sec-near"
-                title="Penjual Terdekat"
-                subtitle={`${sections.merchants.length} warung dalam ${scopeLabel}`}
+                title="Di sekitar kamu"
+                subtitle={`${sections.merchants.length} penjual dalam ${scopeLabel}`}
                 icon={StoreIcon}
                 iconClassName="text-primary"
                 action={
@@ -592,6 +653,12 @@ export function DiscoverScreen() {
                 </button>
               )}
             </section>
+
+            {!showMatches && (
+              <div className="pt-1 lg:hidden">
+                <GlobalImpactFooterCard />
+              </div>
+            )}
           </>
         )}
         <HungerAlertBanner />
