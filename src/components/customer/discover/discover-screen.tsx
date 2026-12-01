@@ -430,11 +430,13 @@ export function DiscoverScreen() {
         <GeoPrompt />
 
         {!showMatches && (
-          <div className="space-y-4 lg:hidden">
+          <>
             <DiscoverPromoBanner />
-            <DiscoverUserCard />
-            <CategoryIconGrid value={category} onChange={setCategory} />
-          </div>
+            <div className="space-y-4 lg:hidden">
+              <DiscoverUserCard />
+              <CategoryIconGrid value={category} onChange={setCategory} />
+            </div>
+          </>
         )}
         {/* Live status + manual refresh */}
         <div className="-mb-2 flex items-center justify-between gap-2">
