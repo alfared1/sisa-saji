@@ -26,7 +26,7 @@ export async function pollMerchantEvents(db: Db, merchantId: string, since: Date
           eq(orders.merchantId, merchantId),
           isNotNull(orders.paidAt),
           gt(orders.paidAt, since),
-          inArray(orders.status, ["PAID", "READY_FOR_PICKUP", "COMPLETED"]),
+          inArray(orders.status, ["PAID", "READY_FOR_PICKUP", "OUT_FOR_DELIVERY", "COMPLETED"]),
         ),
       ),
     db

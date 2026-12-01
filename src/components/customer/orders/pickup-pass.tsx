@@ -8,7 +8,18 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { AlarmClockIcon, CalendarClockIcon, CloudOffIcon, ReceiptTextIcon, ShieldCheckIcon, StoreIcon } from "lucide-react";
+import {
+  AlarmClockIcon,
+  BikeIcon,
+  CalendarClockIcon,
+  CheckCircle2Icon,
+  CloudOffIcon,
+  MapPinIcon,
+  PhoneIcon,
+  ReceiptTextIcon,
+  ShieldCheckIcon,
+  StoreIcon,
+} from "lucide-react";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { QrCodeView } from "@/components/common/qr-code-view";
 import { Button } from "@/components/ui/button";
@@ -301,6 +312,137 @@ export function PickupTicketView({ order, savedOffline }: { order: OrderDetail; 
       </section>
       <OrderItemsCard order={order} />
       </div>
+    </div>
+  );
+}
+
+/**
+ * Active delivery tracking (PAID / READY_FOR_PICKUP / OUT_FOR_DELIVERY):
+ * ShopeeFood / GoFood style status, courier details, destination, and "Pesanan Diterima" button.
+ */
+export function DeliveryTrackingView({ order }: { order: OrderDetail }) {
+  const qc = useQueryClient();
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const payAtWarung = order.payment_method === "BAYAR_DI_WARUNG" && !order.paid_at;
+  const outForDelivery = order.status === "OUT_FOR_DELIVERY";
+
+  const confirmReceived = useMutation({
+    mutationFn: () => api.post<OrderResponse>(`/orders/${order.id}/complete-delivery`),
+    onSuccess: (res) => {
+      qc.setQueryData(customerKeys.order(order.id), res);
+      void qc.invalidateQueries({ queryKey: customerKeys.ordersAll });
+      setConfirmOpen(false);
+      toast.success("Pesanan selesai! Terima kasih sudah menyelamatkan makanan.");
+    },
+    onError: (err) => {
+      setConfirmOpen(false);
+      toast.error(err instanceof ApiClientError ? err.message : "Gagal mengkonfirmasi pesanan.");
+    },
+  });
+
+  return (
+    <div className="flex flex-col gap-4 px-4 pt-4 pb-10 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:items-start lg:gap-6 lg:pt-6">
+      <div className="contents lg:flex lg:flex-col lg:gap-4">
+        <OrderSteps
+          at={outForDelivery ? "deliver" : "collect"}
+          cash={order.payment_method === "BAYAR_DI_WARUNG"}
+          delivery
+        />
+
+        <section
+          aria-label="Status pengantaran"
+          className="rounded-3xl bg-card p-5 shadow-soft ring-1 ring-border"
+        >
+          <div className="flex items-start gap-3">
+            <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-primary">
+              <BikeIcon className="size-5" aria-hidden />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-base font-bold">
+                {outForDelivery ? "Kurir sedang menuju lokasimu" : "Warung sedang menyiapkan pesanan"}
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {outForDelivery
+                  ? "Pesanan sudah diambil oleh kurir dari warung. Mohon siap di titik antar."
+                  : "Setelah porsi siap, warung akan memanggil kurir untuk mengantar ke alamatmu."}
+              </p>
+            </div>
+          </div>
+
+          {outForDelivery && order.courier && (
+            <div className="mt-4 rounded-2xl bg-muted/50 p-3.5 ring-1 ring-border">
+              <p className="text-xs font-semibold text-muted-foreground">Kurir pengantar</p>
+              <div className="mt-1.5 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-bold">{order.courier.name}</p>
+                  {order.courier.vehicle && (
+                    <p className="truncate text-xs text-muted-foreground">{order.courier.vehicle}</p>
+                  )}
+                </div>
+                {order.courier.phone && (
+                  <Button asChild variant="outline" size="sm" className="h-9 shrink-0 rounded-full px-3 text-xs font-semibold">
+                    <a href={`tel:${order.courier.phone}`}>
+                      <PhoneIcon className="size-3.5" aria-hidden /> Hubungi
+                    </a>
+                  </Button>
+                )}
+              </div>
+              {payAtWarung && (
+                <p className="mt-2.5 rounded-xl bg-warning-soft px-3 py-2 text-xs font-semibold text-amber-900 dark:text-amber-100">
+                  Siapkan tunai {formatIdr(order.total_customer_paid_idr)} untuk dibayar ke kurir saat tiba.
+                </p>
+              )}
+            </div>
+          )}
+
+          {outForDelivery && (
+            <Button
+              className="mt-4 h-12 w-full rounded-xl text-base font-semibold"
+              onClick={() => setConfirmOpen(true)}
+            >
+              <CheckCircle2Icon className="size-5" aria-hidden />
+              Pesanan Sudah Diterima
+            </Button>
+          )}
+        </section>
+
+        <section aria-label="Alamat tujuan" className="rounded-3xl bg-card p-4 shadow-soft ring-1 ring-border">
+          <div className="flex items-start gap-2.5">
+            <MapPinIcon className="mt-0.5 size-4.5 shrink-0 text-primary" aria-hidden />
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-semibold text-muted-foreground">Tujuan pengantaran</p>
+              <p className="mt-0.5 text-sm font-semibold">{order.delivery_address ?? "-"}</p>
+              {order.delivery_notes && (
+                <p className="mt-1 text-xs text-muted-foreground">Catatan: {order.delivery_notes}</p>
+              )}
+            </div>
+          </div>
+          <div className="mt-3 border-t border-border pt-3 text-xs text-muted-foreground">
+            <p className="font-semibold text-foreground">{order.merchant.name}</p>
+            <p>{order.merchant.address}</p>
+          </div>
+        </section>
+
+        <DirectionsAndWhatsAppButtons order={order} />
+
+        {payAtWarung && !outForDelivery && <PayAtWarungCard order={order} />}
+        {canRequestCancel(order) && <CancelRequestCard order={order} />}
+      </div>
+
+      <div className="contents lg:sticky lg:top-20 lg:flex lg:flex-col lg:gap-4">
+        <OrderItemsCard order={order} />
+      </div>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={(o) => !confirmReceived.isPending && setConfirmOpen(o)}
+        title="Pesanan sudah diterima?"
+        description="Pastikan makanan sudah kamu terima dengan baik. Setelah dikonfirmasi, pesanan akan ditandai selesai."
+        confirmLabel="Ya, sudah diterima"
+        cancelLabel="Belum"
+        loading={confirmReceived.isPending}
+        onConfirm={() => confirmReceived.mutate()}
+      />
     </div>
   );
 }

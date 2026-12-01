@@ -17,7 +17,7 @@ import { expireLapsedHolds } from "./hold";
 type OrderListInput = z.output<typeof OrderListQuery>;
 type ReviewInput = z.output<typeof ReviewBody>;
 
-export const ACTIVE_STATUSES: OrderStatus[] = ["PENDING_PAYMENT", "PAID", "READY_FOR_PICKUP"];
+export const ACTIVE_STATUSES: OrderStatus[] = ["PENDING_PAYMENT", "PAID", "READY_FOR_PICKUP", "OUT_FOR_DELIVERY"];
 export const UNPAID_EXPIRY_REASON = "Pembayaran tidak diselesaikan dalam 10 menit";
 
 /**

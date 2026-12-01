@@ -86,6 +86,7 @@ export const ORDER_STATUSES = [
   "PENDING_PAYMENT",
   "PAID",
   "READY_FOR_PICKUP",
+  "OUT_FOR_DELIVERY",
   "COMPLETED",
   "CANCELLED",
   "EXPIRED",
@@ -96,10 +97,14 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   PENDING_PAYMENT: "Belum Dibayar",
   PAID: "Dibayar",
   READY_FOR_PICKUP: "Siap Diambil",
+  OUT_FOR_DELIVERY: "Sedang Diantar",
   COMPLETED: "Selesai",
   CANCELLED: "Dibatalkan",
   EXPIRED: "Kedaluwarsa",
 };
+
+export const FULFILLMENT_METHODS = ["PICKUP", "DELIVERY"] as const;
+export type FulfillmentMethod = (typeof FULFILLMENT_METHODS)[number];
 
 export const BATCH_STATUSES = ["SCHEDULED", "ACTIVE", "SOLD_OUT", "EXPIRED", "CANCELLED"] as const;
 export type BatchStatus = (typeof BATCH_STATUSES)[number];
@@ -717,29 +722,54 @@ export type Voucher = {
 export type VouchersResponse = { vouchers: Voucher[] };
 
 /** POST /api/v1/orders/checkout — customer. Reserves stock for PAYMENT_TTL_SECONDS. */
-export const CheckoutBody = z.object({
-  merchant_id: uuid,
-  items: z
-    .array(
-      z.object({
-        batch_id: uuid,
-        quantity: z.number().int().min(1).max(10),
-        /**
-         * Chosen lauk; must be in the batch's lauk_available at checkout (compared ignoring
-         * case). Omitted = the buyer chooses at the counter. One batch may appear on several
-         * lines with different lauk.
-         */
-        lauk: menuItem.optional(),
-      }),
-    )
-    .min(1)
-    .max(10),
-  scheduled_pickup_time: isoDateTime.optional(),
-  uses_own_lunchbox: z.boolean().default(false),
-  payment_method: z.enum(PAYMENT_METHODS).default("QRIS"),
-  voucher_code: z.string().trim().toUpperCase().max(30).optional(),
-});
+export const CheckoutBody = z
+  .object({
+    merchant_id: uuid,
+    items: z
+      .array(
+        z.object({
+          batch_id: uuid,
+          quantity: z.number().int().min(1).max(10),
+          /**
+           * Chosen lauk; must be in the batch's lauk_available at checkout (compared ignoring
+           * case). Omitted = the buyer chooses at the counter. One batch may appear on several
+           * lines with different lauk.
+           */
+          lauk: menuItem.optional(),
+        }),
+      )
+      .min(1)
+      .max(10),
+    fulfillment_method: z.enum(FULFILLMENT_METHODS).default("PICKUP"),
+    delivery_address: z.string().trim().max(300).optional(),
+    delivery_notes: z.string().trim().max(200).optional(),
+    delivery_lat: lat.optional(),
+    delivery_lng: lng.optional(),
+    scheduled_pickup_time: isoDateTime.optional(),
+    uses_own_lunchbox: z.boolean().default(false),
+    payment_method: z.enum(PAYMENT_METHODS).default("QRIS"),
+    voucher_code: z.string().trim().toUpperCase().max(30).optional(),
+  })
+  .superRefine((val, ctx) => {
+    if (val.fulfillment_method === "DELIVERY") {
+      if (!val.delivery_address || val.delivery_address.trim().length < 5) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["delivery_address"],
+          message: "Tulis alamat atau patokan pengantaran (minimal 5 karakter)",
+        });
+      }
+    }
+  });
 export type CheckoutBody = z.input<typeof CheckoutBody>;
+
+/** POST /api/v1/orders/:id/dispatch-delivery — merchant assigns courier & marks OUT_FOR_DELIVERY. */
+export const DispatchDeliveryBody = z.object({
+  courier_name: z.string().trim().min(2).max(100).optional(),
+  courier_phone: z.string().trim().min(6).max(25).optional(),
+  courier_vehicle: z.string().trim().min(3).max(60).optional(),
+});
+export type DispatchDeliveryBody = z.input<typeof DispatchDeliveryBody>;
 
 export type OrderItemView = {
   batch_id: string;
@@ -758,6 +788,7 @@ export type OrderDetail = {
   id: string;
   order_number: string;
   status: OrderStatus;
+  fulfillment_method: FulfillmentMethod;
   merchant: {
     id: string;
     slug: string;
@@ -783,6 +814,14 @@ export type OrderDetail = {
   subtotal_recovery_idr: number;
   voucher_discount_idr: number;
   platform_commission_idr: number;
+  delivery_fee_idr: number;
+  delivery_address: string | null;
+  delivery_notes: string | null;
+  delivery_lat: number | null;
+  delivery_lng: number | null;
+  courier: { name: string; phone: string | null; vehicle: string | null } | null;
+  dispatched_at: string | null;
+  delivered_at: string | null;
   total_customer_paid_idr: number;
   net_merchant_payout_idr: number;
   money_saved_idr: number;

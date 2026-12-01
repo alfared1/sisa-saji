@@ -85,10 +85,12 @@ export const orderStatus = pgEnum("order_status", [
   "PENDING_PAYMENT",
   "PAID",
   "READY_FOR_PICKUP",
+  "OUT_FOR_DELIVERY",
   "COMPLETED",
   "CANCELLED",
   "EXPIRED",
 ]);
+export const fulfillmentMethod = pgEnum("fulfillment_method", ["PICKUP", "DELIVERY"]);
 /** Who wrote an order chat message: the order's buyer or its warung. */
 export const messageSender = pgEnum("message_sender", ["CUSTOMER", "MERCHANT"]);
 /** Withdrawal of the warung's wallet to its bank / e-wallet account. */
@@ -341,6 +343,7 @@ export const orders = pgTable(
       .notNull()
       .references(() => merchants.id),
     status: orderStatus().notNull().default("PENDING_PAYMENT"),
+    fulfillmentMethod: fulfillmentMethod().notNull().default("PICKUP"),
     /** 4 digits, displayed as `SJ-XXXX`. Generated at checkout, revealed after payment. */
     pickupCode: varchar({ length: 10 }).notNull(),
     /** HMAC-signed token encoded in the pickup QR (see src/lib/pickup-token.ts). */
@@ -348,6 +351,16 @@ export const orders = pgTable(
     scheduledPickupTime: timestamp({ withTimezone: true }),
     pickupDeadlineAt: timestamp({ withTimezone: true }).notNull(),
     usesOwnLunchbox: boolean().notNull().default(false),
+    deliveryFeeIdr: integer().notNull().default(0),
+    deliveryAddress: text(),
+    deliveryNotes: text(),
+    deliveryLat: doublePrecision(),
+    deliveryLng: doublePrecision(),
+    courierName: varchar({ length: 100 }),
+    courierPhone: varchar({ length: 25 }),
+    courierVehicle: varchar({ length: 60 }),
+    dispatchedAt: timestamp({ withTimezone: true }),
+    deliveredAt: timestamp({ withTimezone: true }),
     subtotalOriginalIdr: integer().notNull(),
     subtotalRecoveryIdr: integer().notNull(),
     voucherDiscountIdr: integer().notNull().default(0),
@@ -384,13 +397,14 @@ export const orders = pgTable(
   (t) => [
     index("idx_orders_customer_status").on(t.customerId, t.status, t.createdAt.desc()),
     index("idx_orders_merchant_status").on(t.merchantId, t.status, t.pickupDeadlineAt.asc()),
-    // A pickup code must be unambiguous among a merchant's orders that are still awaiting pickup.
+    // A pickup code must be unambiguous among a merchant's orders that are still awaiting pickup or delivery.
     uniqueIndex("uq_orders_active_pickup_code")
       .on(t.merchantId, t.pickupCode)
-      .where(sql`status IN ('PENDING_PAYMENT', 'PAID', 'READY_FOR_PICKUP')`),
+      .where(sql`status NOT IN ('COMPLETED', 'CANCELLED', 'EXPIRED')`),
     check("orders_amounts_nonneg", sql`
       ${t.subtotalOriginalIdr} >= 0 AND ${t.subtotalRecoveryIdr} >= 0 AND
       ${t.voucherDiscountIdr} >= 0 AND ${t.platformCommissionIdr} >= 0 AND
+      ${t.deliveryFeeIdr} >= 0 AND
       ${t.totalCustomerPaidIdr} >= 0 AND ${t.netMerchantPayoutIdr} >= 0`),
   ],
 );

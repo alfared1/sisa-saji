@@ -29,9 +29,11 @@ import type {
   CheckoutBody,
   CheckoutPaymentChoice,
   CheckoutResponse,
+  FulfillmentMethod,
   MerchantDetail,
   VouchersResponse,
 } from "@/lib/contracts";
+import { calculateDeliveryFeeIdr } from "@/lib/pricing/order-totals";
 import { PAY_AT_WARUNG_MAX_PORTIONS } from "@/lib/constants";
 import { findItem, laukNoun } from "@/lib/lauk";
 import { formatClockId, formatIdr } from "@/lib/time";
@@ -113,6 +115,9 @@ export function CheckoutScreen() {
   const userLat = useLocationStore((s) => s.lat);
   const userLng = useLocationStore((s) => s.lng);
 
+  const [fulfillment, setFulfillment] = useState<FulfillmentMethod>("PICKUP");
+  const [deliveryAddress, setDeliveryAddress] = useState("");
+  const [deliveryNotes, setDeliveryNotes] = useState("");
   const [slot, setSlot] = useState<string | null>(null);
   const [ownContainer, setOwnContainer] = useState(false);
   const [method, setMethod] = useState<CheckoutPaymentChoice>("QRIS");
@@ -196,11 +201,13 @@ export function CheckoutScreen() {
   // Cash ("bayar di warung", chosen here or forced at a pilot warung): no service fee, no
   // voucher, at most PAY_AT_WARUNG_MAX_PORTIONS, portions held PAY_AT_WARUNG_HOLD_MINUTES.
   const isPilot = detail.data?.is_pilot ?? false;
+  const isDelivery = fulfillment === "DELIVERY";
+  const deliveryFeeIdr = isDelivery ? calculateDeliveryFeeIdr(detail.data?.distance_m ?? null) : 0;
   const cash = isCashPayment(isPilot, method);
   const payMethod = effectivePaymentMethod(isPilot, method);
   const voucher = cash ? null : (vouchers.data?.vouchers.find((v) => v.code === voucherCode) ?? null);
-  const preview = previewTotals({ items, voucher, method: payMethod });
-  const holdNote = holdNoteText(cash);
+  const preview = previewTotals({ items, voucher, method: payMethod, deliveryFeeIdr });
+  const holdNote = holdNoteText(cash, isDelivery);
   const cashDisabledReason =
     !cash && portions > PAY_AT_WARUNG_MAX_PORTIONS ? `Maksimal ${PAY_AT_WARUNG_MAX_PORTIONS} porsi untuk bayar tunai` : null;
 
@@ -259,7 +266,9 @@ export function CheckoutScreen() {
       void qc.invalidateQueries({ queryKey: customerKeys.nearbyAll });
       router.replace(`/orders/${order.id}`);
       clearCart();
-      toast.success(lockedToastText(order.payment_method === "BAYAR_DI_WARUNG"), { id: "checkout-ok" });
+      toast.success(lockedToastText(order.payment_method === "BAYAR_DI_WARUNG", order.fulfillment_method === "DELIVERY"), {
+        id: "checkout-ok",
+      });
     },
     onError: (err) => {
       if (!(err instanceof ApiClientError)) {
@@ -324,11 +333,24 @@ export function CheckoutScreen() {
 
   const submit = () => {
     if (!merchant || items.length === 0 || checkout.isPending || blocked) return;
+    if (isDelivery && deliveryAddress.trim().length < 5) {
+      toast.error("Tulis alamat atau patokan pengantaran terlebih dahulu.");
+      return;
+    }
     checkout.mutate({
       merchant_id: merchant.id,
       items: items.map((i) => ({ batch_id: i.batch_id, quantity: i.quantity, ...(i.lauk ? { lauk: i.lauk } : {}) })),
-      scheduled_pickup_time: slot && slotValid ? slot : undefined,
-      uses_own_lunchbox: ownContainer,
+      fulfillment_method: fulfillment,
+      ...(isDelivery
+        ? {
+            delivery_address: deliveryAddress.trim(),
+            ...(deliveryNotes.trim() ? { delivery_notes: deliveryNotes.trim() } : {}),
+            delivery_lat: userLat,
+            delivery_lng: userLng,
+          }
+        : {}),
+      scheduled_pickup_time: !isDelivery && slot && slotValid ? slot : undefined,
+      uses_own_lunchbox: isDelivery ? false : ownContainer,
       payment_method: payMethod,
       voucher_code: voucher ? voucher.code : undefined,
     });
@@ -406,7 +428,11 @@ export function CheckoutScreen() {
 
   return (
     <>
-      <PageHeader title="Checkout" subtitle={`Ambil di ${merchant.name}`} backHref={`/warung/${merchant.slug}`} />
+      <PageHeader
+        title="Checkout"
+        subtitle={isDelivery ? `Antar dari ${merchant.name}` : `Ambil di ${merchant.name}`}
+        backHref={`/warung/${merchant.slug}`}
+      />
 
       {/* lg+: two columns. Left = order details; right = sticky summary (breakdown, voucher, pay).
           Below lg both columns are `contents`, so phones keep the single stacked list in the same order. */}
@@ -540,32 +566,43 @@ export function CheckoutScreen() {
             merchant={detail.data ?? null}
             userLocation={{ lat: userLat, lng: userLng }}
             user={session.user}
+            fulfillment={fulfillment}
+            onFulfillmentChange={setFulfillment}
+            deliveryFeeIdr={calculateDeliveryFeeIdr(detail.data?.distance_m ?? null)}
+            deliveryAddress={deliveryAddress}
+            onDeliveryAddressChange={setDeliveryAddress}
+            deliveryNotes={deliveryNotes}
+            onDeliveryNotesChange={setDeliveryNotes}
           />
 
-          <PickupTimeSlotSelector
-            slots={slots}
-            value={slotValid ? slot : null}
-            onChange={setSlot}
-            deadlineLabel={deadlineLabel}
-            loading={now === null}
-            asapSub={cash && endIso ? `Datang sebelum ${formatClockId(endIso)}` : undefined}
-          />
+          {!isDelivery && (
+            <>
+              <PickupTimeSlotSelector
+                slots={slots}
+                value={slotValid ? slot : null}
+                onChange={setSlot}
+                deadlineLabel={deadlineLabel}
+                loading={now === null}
+                asapSub={cash && endIso ? `Datang sebelum ${formatClockId(endIso)}` : undefined}
+              />
 
-          <BringOwnContainerToggle
-            checked={ownContainer}
-            onCheckedChange={setOwnContainer}
-            voucherAvailable={!cash && Boolean(vouchers.data?.vouchers.some((v) => v.code === "BAWABEKAL"))}
-            onUseVoucher={() => {
-              const v = vouchers.data?.vouchers.find((x) => x.code === "BAWABEKAL");
-              if (!v) return;
-              if (preview.subtotal_recovery_idr < v.min_subtotal_idr) {
-                toast.error(`BAWABEKAL butuh minimal belanja ${formatIdr(v.min_subtotal_idr)}`);
-                return;
-              }
-              setVoucherCode("BAWABEKAL");
-              toast.success("Voucher BAWABEKAL dipakai");
-            }}
-          />
+              <BringOwnContainerToggle
+                checked={ownContainer}
+                onCheckedChange={setOwnContainer}
+                voucherAvailable={!cash && Boolean(vouchers.data?.vouchers.some((v) => v.code === "BAWABEKAL"))}
+                onUseVoucher={() => {
+                  const v = vouchers.data?.vouchers.find((x) => x.code === "BAWABEKAL");
+                  if (!v) return;
+                  if (preview.subtotal_recovery_idr < v.min_subtotal_idr) {
+                    toast.error(`BAWABEKAL butuh minimal belanja ${formatIdr(v.min_subtotal_idr)}`);
+                    return;
+                  }
+                  setVoucherCode("BAWABEKAL");
+                  toast.success("Voucher BAWABEKAL dipakai");
+                }}
+              />
+            </>
+          )}
 
           {/* Phones: voucher sits between the container toggle and payment. lg+: it moves to the summary. */}
           <div className="lg:hidden">{voucherRow}</div>

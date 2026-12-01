@@ -13,7 +13,7 @@ import { wibDayBounds } from "./dashboard";
 
 /** Ingredient cost assumed when estimating savings from producing less (share of the normal price). */
 export const FOOD_COST_SHARE = 0.4;
-const PAID_STATES: OrderStatus[] = ["PAID", "READY_FOR_PICKUP", "COMPLETED"];
+const PAID_STATES: OrderStatus[] = ["PAID", "READY_FOR_PICKUP", "OUT_FOR_DELIVERY", "COMPLETED"];
 /** WIB calendar date of a timestamptz column, as text. */
 const wibDay = (col: unknown) => sql<string>`to_char((${col} AT TIME ZONE 'UTC') + interval '7 hours', 'YYYY-MM-DD')`;
 

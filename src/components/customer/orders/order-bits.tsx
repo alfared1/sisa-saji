@@ -57,6 +57,14 @@ export function OrderItemsCard({ order, className }: { order: OrderDetail; class
           <dt className="text-muted-foreground">Biaya layanan</dt>
           <dd>{order.platform_commission_idr > 0 ? <Money value={order.platform_commission_idr} /> : "Gratis"}</dd>
         </div>
+        {(order.delivery_fee_idr ?? 0) > 0 && (
+          <div className="flex justify-between">
+            <dt className="text-muted-foreground">Ongkos kirim</dt>
+            <dd>
+              <Money value={order.delivery_fee_idr} />
+            </dd>
+          </div>
+        )}
         {order.voucher_discount_idr > 0 && (
           <div className="flex justify-between text-primary">
             <dt>Voucher</dt>
@@ -133,7 +141,11 @@ export function DirectionsAndWhatsAppButtons({ order }: { order: OrderDetail }) 
         title={order.merchant.name}
         description={`Chat soal pesanan ${order.order_number}`}
         onSeen={markSeen}
-        pickupDeadlineAt={order.status === "PAID" || order.status === "READY_FOR_PICKUP" ? order.pickup_deadline_at : null}
+        pickupDeadlineAt={
+          order.status === "PAID" || order.status === "READY_FOR_PICKUP" || order.status === "OUT_FOR_DELIVERY"
+            ? order.pickup_deadline_at
+            : null
+        }
       />
     </div>
   );

@@ -28,7 +28,7 @@ import { CompletedView, ImpactCelebrationModal, ReviewFormSheet } from "./comple
 import { RefundNote } from "./cancel-request-card";
 import { OrderItemsCard } from "./order-bits";
 import { PaymentView } from "./payment-view";
-import { PickupTicketView } from "./pickup-pass";
+import { DeliveryTrackingView, PickupTicketView } from "./pickup-pass";
 
 const CELEBRATED_KEY = "ss-celebrated-orders";
 
@@ -64,7 +64,7 @@ function markCelebrated(id: string) {
 function pollMs(order: OrderDetail | undefined): number | false {
   if (!order) return false;
   if (order.status === "PENDING_PAYMENT") return 3000;
-  if (order.status === "PAID" || order.status === "READY_FOR_PICKUP") return 5000;
+  if (order.status === "PAID" || order.status === "READY_FOR_PICKUP" || order.status === "OUT_FOR_DELIVERY") return 5000;
   return false;
 }
 
@@ -255,9 +255,12 @@ export function OrderDetailScreen({ id }: { id: string }) {
       )}
 
       {order.status === "PENDING_PAYMENT" && <PaymentView order={order} />}
-      {(order.status === "PAID" || order.status === "READY_FOR_PICKUP") && (
-        <PickupTicketView order={order} savedOffline={hydrated && Boolean(savedTicket)} />
-      )}
+      {(order.status === "PAID" || order.status === "READY_FOR_PICKUP" || order.status === "OUT_FOR_DELIVERY") &&
+        (order.fulfillment_method === "DELIVERY" ? (
+          <DeliveryTrackingView order={order} />
+        ) : (
+          <PickupTicketView order={order} savedOffline={hydrated && Boolean(savedTicket)} />
+        ))}
       {order.status === "COMPLETED" && <CompletedView order={order} onReview={() => setReviewOpen(true)} />}
       {(order.status === "CANCELLED" || order.status === "EXPIRED") && <ClosedView order={order} />}
 

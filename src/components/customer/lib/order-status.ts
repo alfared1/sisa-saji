@@ -7,7 +7,7 @@ export type OrderTabKey = "unpaid" | "ready" | "done" | "cancelled";
 
 export const ORDER_TABS: readonly { key: OrderTabKey; label: string; statuses: readonly OrderStatus[] }[] = [
   { key: "unpaid", label: "Belum Dibayar", statuses: ["PENDING_PAYMENT"] },
-  { key: "ready", label: "Siap Diambil", statuses: ["PAID", "READY_FOR_PICKUP"] },
+  { key: "ready", label: "Berlangsung", statuses: ["PAID", "READY_FOR_PICKUP", "OUT_FOR_DELIVERY"] },
   { key: "done", label: "Selesai", statuses: ["COMPLETED"] },
   { key: "cancelled", label: "Dibatalkan", statuses: ["CANCELLED", "EXPIRED"] },
 ];
@@ -40,6 +40,7 @@ export const STATUS_META: Record<OrderStatus, { label: string; tone: StatusTone 
   PENDING_PAYMENT: { label: "Belum Dibayar", tone: "deal" },
   PAID: { label: "Dibayar", tone: "brand" },
   READY_FOR_PICKUP: { label: "Siap Diambil", tone: "brand" },
+  OUT_FOR_DELIVERY: { label: "Sedang Diantar", tone: "brand" },
   COMPLETED: { label: "Selesai", tone: "success" },
   CANCELLED: { label: "Dibatalkan", tone: "muted" },
   EXPIRED: { label: "Kedaluwarsa", tone: "urgent" },

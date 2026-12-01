@@ -16,7 +16,7 @@ import { isDemoData } from "@/lib/env";
 export type OrderViewer = "customer" | "merchant";
 
 const iso = (d: Date | null) => (d ? d.toISOString() : null);
-const PAID_STATES = new Set(["PAID", "READY_FOR_PICKUP", "COMPLETED"]);
+const PAID_STATES = new Set(["PAID", "READY_FOR_PICKUP", "OUT_FOR_DELIVERY", "COMPLETED"]);
 
 /** Returns OrderDetail views in the same order as `orderIds` (missing ids are skipped). */
 export async function loadOrderDetails(db: DbOrTx, orderIds: string[], viewer: OrderViewer): Promise<OrderDetail[]> {
@@ -63,6 +63,7 @@ export async function loadOrderDetails(db: DbOrTx, orderIds: string[], viewer: O
       id: o.id,
       order_number: o.orderNumber,
       status: o.status,
+      fulfillment_method: o.fulfillmentMethod,
       merchant: {
         id: m.id,
         slug: m.slug,
@@ -94,6 +95,20 @@ export async function loadOrderDetails(db: DbOrTx, orderIds: string[], viewer: O
       subtotal_recovery_idr: o.subtotalRecoveryIdr,
       voucher_discount_idr: o.voucherDiscountIdr,
       platform_commission_idr: o.platformCommissionIdr,
+      delivery_fee_idr: o.deliveryFeeIdr,
+      delivery_address: o.deliveryAddress,
+      delivery_notes: o.deliveryNotes,
+      delivery_lat: o.deliveryLat,
+      delivery_lng: o.deliveryLng,
+      courier: o.courierName
+        ? {
+            name: o.courierName,
+            phone: o.courierPhone,
+            vehicle: o.courierVehicle,
+          }
+        : null,
+      dispatched_at: iso(o.dispatchedAt),
+      delivered_at: iso(o.deliveredAt),
       total_customer_paid_idr: o.totalCustomerPaidIdr,
       net_merchant_payout_idr: o.netMerchantPayoutIdr,
       money_saved_idr: o.subtotalOriginalIdr - o.subtotalRecoveryIdr + o.voucherDiscountIdr,

@@ -37,7 +37,13 @@ import type { CheckoutBody, OrderDetail } from "@/lib/contracts";
 import { isDemoAccount } from "@/lib/demo-accounts";
 import { findItem, lineKey } from "@/lib/lauk";
 import { createPickupToken, generatePickupCode } from "@/lib/pickup-token";
-import { computeOrderTotals, serviceFeeFor, type OrderLineInput } from "@/lib/pricing/order-totals";
+import {
+  calculateDeliveryFeeIdr,
+  computeOrderTotals,
+  haversineDistanceM,
+  serviceFeeFor,
+  type OrderLineInput,
+} from "@/lib/pricing/order-totals";
 import { wibDate } from "@/lib/time";
 import { ApiError } from "@/server/http";
 import { loadOrderDetails } from "@/server/mappers/order";
@@ -48,7 +54,7 @@ import { expireLapsedHolds, isHoldOver, OPEN_PAY_AT_WARUNG, payAtWarungHoldEnd }
 
 export type CheckoutInput = z.output<typeof CheckoutBody>;
 
-const ACTIVE_ORDER_STATUSES = ["PENDING_PAYMENT", "PAID", "READY_FOR_PICKUP"] as const;
+const ACTIVE_ORDER_STATUSES = ["PENDING_PAYMENT", "PAID", "READY_FOR_PICKUP", "OUT_FOR_DELIVERY"] as const;
 /** Clock-skew tolerance for scheduled_pickup_time slightly in the past. */
 const SCHEDULE_SKEW_MS = 60_000;
 const MAX_INSERT_ATTEMPTS = 8;
@@ -468,11 +474,22 @@ export async function checkout(
         { min_subtotal_idr: voucher.min_subtotal_idr },
       );
     }
+    const isDelivery = input.fulfillment_method === "DELIVERY";
+    const deliveryDistanceM =
+      isDelivery && input.delivery_lat !== undefined && input.delivery_lng !== undefined
+        ? haversineDistanceM(merchant.latitude, merchant.longitude, input.delivery_lat, input.delivery_lng)
+        : null;
+    const deliveryFeeIdr = isDelivery ? calculateDeliveryFeeIdr(deliveryDistanceM) : 0;
+
     const paymentMethod = cash ? "BAYAR_DI_WARUNG" : input.payment_method;
     const totals = computeOrderTotals(
       lines.map((l) => l.line),
       // Cash: the warung collects the recovery price itself; the platform charges nothing.
-      { voucherDiscountIdr: voucher?.discount_idr ?? 0, platformCommissionIdr: serviceFeeFor(paymentMethod) },
+      {
+        voucherDiscountIdr: voucher?.discount_idr ?? 0,
+        platformCommissionIdr: serviceFeeFor(paymentMethod),
+        deliveryFeeIdr,
+      },
     );
 
     const pickupEnd = new Date(Math.min(...reserved.map((b) => b.pickupEndTime.getTime())));
@@ -505,11 +522,17 @@ export async function checkout(
             customerId: args.userId,
             merchantId: merchant.id,
             status: cash ? "READY_FOR_PICKUP" : "PENDING_PAYMENT",
+            fulfillmentMethod: input.fulfillment_method,
             pickupCode,
             pickupQrToken: createPickupToken(orderId, pickupCode, args.pickupQrSecret),
             scheduledPickupTime: scheduled,
             pickupDeadlineAt: deadline,
-            usesOwnLunchbox: input.uses_own_lunchbox,
+            usesOwnLunchbox: isDelivery ? false : input.uses_own_lunchbox,
+            deliveryFeeIdr: totals.deliveryFeeIdr,
+            deliveryAddress: isDelivery ? (input.delivery_address?.trim() ?? null) : null,
+            deliveryNotes: isDelivery ? (input.delivery_notes?.trim() || null) : null,
+            deliveryLat: isDelivery ? (input.delivery_lat ?? null) : null,
+            deliveryLng: isDelivery ? (input.delivery_lng ?? null) : null,
             subtotalOriginalIdr: totals.subtotalOriginalIdr,
             subtotalRecoveryIdr: totals.subtotalRecoveryIdr,
             voucherDiscountIdr: totals.voucherDiscountIdr,

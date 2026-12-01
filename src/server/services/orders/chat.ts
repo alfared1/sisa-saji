@@ -21,7 +21,7 @@ import type { MessageSender, OrderMessage, OrderMessagesResponse } from "@/lib/c
 import { ApiError } from "@/server/http";
 import { isPushEnabled, sendPushToUsers } from "@/server/services/push";
 
-const OPEN_STATUSES = new Set(["PAID", "READY_FOR_PICKUP"]);
+const OPEN_STATUSES = new Set(["PAID", "READY_FOR_PICKUP", "OUT_FOR_DELIVERY"]);
 const HISTORY_LIMIT = 200;
 
 export type ChatViewer = { userId: string; merchantId: string | null; as?: "customer" | "merchant" };

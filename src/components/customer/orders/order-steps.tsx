@@ -4,18 +4,43 @@ import { cn } from "@/lib/utils";
 const ONLINE_STEPS = ["Kunci porsi", "Bayar", "Ambil", "Selesai"] as const;
 /** Cash tickets pay at the counter when they collect, so paying and collecting are one step. */
 const CASH_STEPS = ["Kunci porsi", "Bayar & ambil", "Selesai"] as const;
+const DELIVERY_ONLINE_STEPS = ["Kunci porsi", "Bayar", "Disiapkan", "Diantar", "Selesai"] as const;
+const DELIVERY_CASH_STEPS = ["Kunci porsi", "Disiapkan", "Diantar", "Selesai"] as const;
 
-export type OrderStepKey = "pay" | "collect" | "done";
+export type OrderStepKey = "pay" | "collect" | "deliver" | "done";
 
 /**
- * Where the buyer is in the order: Kunci porsi · Bayar · Ambil · Selesai (cash: Kunci porsi ·
- * Bayar & ambil · Selesai). Done steps get a check, the current one a thick ring and aria-current.
+ * Where the buyer is in the order. Done steps get a check, the current one a thick ring and aria-current.
  */
-export function OrderSteps({ at, cash = false, className }: { at: OrderStepKey; cash?: boolean; className?: string }) {
-  const steps = cash ? CASH_STEPS : ONLINE_STEPS;
-  const current = cash ? { pay: 1, collect: 1, done: 2 }[at] : { pay: 1, collect: 2, done: 3 }[at];
+export function OrderSteps({
+  at,
+  cash = false,
+  delivery = false,
+  className,
+}: {
+  at: OrderStepKey;
+  cash?: boolean;
+  delivery?: boolean;
+  className?: string;
+}) {
+  const steps = delivery
+    ? cash
+      ? DELIVERY_CASH_STEPS
+      : DELIVERY_ONLINE_STEPS
+    : cash
+      ? CASH_STEPS
+      : ONLINE_STEPS;
+  const current = delivery
+    ? cash
+      ? { pay: 1, collect: 1, deliver: 2, done: 3 }[at]
+      : { pay: 1, collect: 2, deliver: 3, done: 4 }[at]
+    : cash
+      ? { pay: 1, collect: 1, deliver: 1, done: 2 }[at]
+      : { pay: 1, collect: 2, deliver: 2, done: 3 }[at];
+  const colsCls =
+    steps.length === 5 ? "grid-cols-5" : steps.length === 4 ? "grid-cols-4" : "grid-cols-3";
   return (
-    <ol aria-label="Tahap pesanan" className={cn("grid gap-1", cash ? "grid-cols-3" : "grid-cols-4", className)}>
+    <ol aria-label="Tahap pesanan" className={cn("grid gap-1", colsCls, className)}>
       {steps.map((label, i) => {
         // The last step is reached, not worked on: show it done.
         const done = i < current || (at === "done" && i === current);

@@ -14,9 +14,9 @@ import { toMerchantProfile } from "./views";
 
 export type MerchantOrdersInput = z.output<typeof MerchantOrdersQuery>;
 
-const ACTIVE_ORDER_STATES: OrderStatus[] = ["PENDING_PAYMENT", "PAID", "READY_FOR_PICKUP"];
-const PAID_STATES: OrderStatus[] = ["PAID", "READY_FOR_PICKUP", "COMPLETED"];
-const PENDING_PICKUP_STATES: OrderStatus[] = ["PAID", "READY_FOR_PICKUP"];
+const ACTIVE_ORDER_STATES: OrderStatus[] = ["PENDING_PAYMENT", "PAID", "READY_FOR_PICKUP", "OUT_FOR_DELIVERY"];
+const PAID_STATES: OrderStatus[] = ["PAID", "READY_FOR_PICKUP", "OUT_FOR_DELIVERY", "COMPLETED"];
+const PENDING_PICKUP_STATES: OrderStatus[] = ["PAID", "READY_FOR_PICKUP", "OUT_FOR_DELIVERY"];
 
 /** UTC bounds of a WIB calendar date. */
 export function wibDayBounds(date: string): { from: Date; to: Date } {

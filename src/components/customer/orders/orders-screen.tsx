@@ -49,7 +49,7 @@ function closedReason(order: OrderDetail): string {
 
 function OrderCard({ order }: { order: OrderDetail }) {
   const items = order.items.map(orderLineText).join("; ");
-  const ready = order.status === "READY_FOR_PICKUP" || order.status === "PAID";
+  const ready = order.status === "READY_FOR_PICKUP" || order.status === "PAID" || order.status === "OUT_FOR_DELIVERY";
   const pending = order.status === "PENDING_PAYMENT";
   const closed = order.status === "CANCELLED" || order.status === "EXPIRED";
   return (

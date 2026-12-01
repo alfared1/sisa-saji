@@ -177,8 +177,15 @@ export const TRUST_SIGNAL_MIN_REVIEWS = 10;
 /** From this share of "Ya, kenyang" answers the portion reads "Porsi normal {pct}%". */
 export const PORTION_KENYANG_MIN_PCT = 90;
 
-/** "Titip Antar Kolektif" fee shown on the "Segera hadir" option: display only, never charged; self-pickup rule. */
+/** "Titip Antar Kolektif" fee shown on the legacy waiting list. */
 export const COLLECTIVE_DELIVERY_FEE_DISPLAY_IDR = 2_500;
+
+/** Distance-based delivery fee (Rp 3.000 base up to 1 km, +Rp 1.500/km rounded to Rp 500, capped at Rp 15.000). */
+export const DELIVERY_BASE_FEE_IDR = 3_000;
+export const DELIVERY_PER_KM_FEE_IDR = 1_500;
+export const DELIVERY_DEFAULT_FEE_IDR = 5_000;
+export const DELIVERY_MAX_FEE_IDR = 15_000;
+export const DELIVERY_BASE_DISTANCE_M = 1_000;
 
 /** Batch photos ("Foto etalase malam ini"). The client re-encodes to JPEG under the target size. */
 export const BATCH_PHOTO_MAX_BYTES = 400 * 1024;

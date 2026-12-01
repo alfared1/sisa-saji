@@ -13,7 +13,7 @@ import { badgeTierForFoodSaved, co2GramsFromFoodGrams } from "@/lib/impact";
 import { verifyPickupToken } from "@/lib/pickup-token";
 import { ApiError } from "@/server/http";
 import { loadOrderDetails } from "@/server/mappers/order";
-import { abandonPayAtWarungOrder, commitReservation } from "@/server/services/stock";
+import { abandonPayAtWarungOrder, commitReservation, type Tx } from "@/server/services/stock";
 import { expireLapsedHolds, isHoldOver, OPEN_PAY_AT_WARUNG } from "./hold";
 import { settleUnansweredRequest } from "./cancel-request";
 
@@ -26,6 +26,91 @@ async function refuseLapsedTicket(db: Db, merchantId: string, orderId: string, n
   }
 }
 
+export type CompleteOrderRow = {
+  id: string;
+  customerId: string;
+  merchantId: string;
+  paymentMethod: string;
+  paidAt: Date | null;
+  subtotalOriginalIdr: number;
+  subtotalRecoveryIdr: number;
+  voucherDiscountIdr: number;
+  totalCustomerPaidIdr: number;
+  netMerchantPayoutIdr: number;
+};
+
+/**
+ * Atomically transitions an active order to COMPLETED, crediting customer impact,
+ * loyalty points, badge tier, and merchant wallet (or committing cash reservation).
+ */
+export async function completeOrderInTx(
+  tx: Tx,
+  o: CompleteOrderRow,
+  opts: {
+    allowedStatuses: readonly ("PAID" | "READY_FOR_PICKUP" | "OUT_FOR_DELIVERY")[];
+    now: Date;
+    proofImageUrl?: string | null;
+    delivered?: boolean;
+    cancelRejectNote?: string;
+  },
+): Promise<void> {
+  const { now, allowedStatuses } = opts;
+  const payAtWarung = o.paymentMethod === "BAYAR_DI_WARUNG" && !o.paidAt;
+
+  const items = await tx
+    .select({ quantity: orderItems.quantity, grams: orderItems.portionWeightGrams })
+    .from(orderItems)
+    .where(eq(orderItems.orderId, o.id));
+  const foodGrams = items.reduce((s, i) => s + i.quantity * i.grams, 0);
+  const co2Grams = co2GramsFromFoodGrams(foodGrams);
+  const moneySaved = o.subtotalOriginalIdr - o.subtotalRecoveryIdr + o.voucherDiscountIdr;
+  const points = Math.floor(o.totalCustomerPaidIdr / 1000);
+  const rejectNote = opts.cancelRejectNote ?? "Pesanan sudah diambil.";
+
+  const [done] = await tx
+    .update(orders)
+    .set({
+      status: "COMPLETED",
+      pickedUpAt: now,
+      ...(opts.delivered ? { deliveredAt: now } : {}),
+      ...(payAtWarung ? { paidAt: now } : {}),
+      ...(opts.proofImageUrl !== undefined ? { pickupProofImageUrl: opts.proofImageUrl } : {}),
+      totalFoodSavedGrams: foodGrams,
+      totalCo2AvoidedGrams: co2Grams,
+      cancelRequestStatus: sql`CASE WHEN ${orders.cancelRequestStatus} = 'PENDING' THEN 'REJECTED'::cancel_request_status ELSE ${orders.cancelRequestStatus} END`,
+      cancelRequestResponse: sql`CASE WHEN ${orders.cancelRequestStatus} = 'PENDING' THEN ${rejectNote} ELSE ${orders.cancelRequestResponse} END`,
+      cancelRequestRespondedAt: sql`CASE WHEN ${orders.cancelRequestStatus} = 'PENDING' THEN ${now} ELSE ${orders.cancelRequestRespondedAt} END`,
+      updatedAt: now,
+    })
+    .where(and(eq(orders.id, o.id), inArray(orders.status, [...allowedStatuses])))
+    .returning({ id: orders.id });
+  if (!done) throw new ApiError("ORDER_STATE_CONFLICT", "Status pesanan sudah berubah");
+  if (payAtWarung) await commitReservation(tx, o.id, now);
+
+  const [u] = await tx
+    .update(users)
+    .set({
+      totalFoodSavedGrams: sql`${users.totalFoodSavedGrams} + ${foodGrams}`,
+      totalCo2AvoidedGrams: sql`${users.totalCo2AvoidedGrams} + ${co2Grams}`,
+      totalMoneySavedIdr: sql`${users.totalMoneySavedIdr} + ${moneySaved}`,
+      loyaltyPoints: sql`${users.loyaltyPoints} + ${points}`,
+      updatedAt: now,
+    })
+    .where(eq(users.id, o.customerId))
+    .returning({ food: users.totalFoodSavedGrams, badge: users.badgeTier });
+  if (u) {
+    const badge = badgeTierForFoodSaved(u.food);
+    const rank = (t: string) => BADGE_TIERS.findIndex((b) => b.tier === t);
+    if (rank(badge) > rank(u.badge)) await tx.update(users).set({ badgeTier: badge }).where(eq(users.id, o.customerId));
+  }
+
+  if (!payAtWarung) {
+    await tx
+      .update(merchants)
+      .set({ walletBalanceIdr: sql`${merchants.walletBalanceIdr} + ${o.netMerchantPayoutIdr}`, updatedAt: now })
+      .where(eq(merchants.id, o.merchantId));
+  }
+}
 export const PICKUP_GRACE_MINUTES = 30;
 const PICKABLE = ["PAID", "READY_FOR_PICKUP"] as const;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -221,61 +306,11 @@ async function completePickup(
       throw new ApiError("PICKUP_WINDOW_CLOSED", "Batas waktu pengambilan sudah lewat");
     }
 
-    const items = await tx
-      .select({ quantity: orderItems.quantity, grams: orderItems.portionWeightGrams })
-      .from(orderItems)
-      .where(eq(orderItems.orderId, o.id));
-    const foodGrams = items.reduce((s, i) => s + i.quantity * i.grams, 0);
-    const co2Grams = co2GramsFromFoodGrams(foodGrams);
-    const moneySaved = o.subtotalOriginalIdr - o.subtotalRecoveryIdr + o.voucherDiscountIdr;
-    const points = Math.floor(o.totalCustomerPaidIdr / 1000);
-
-    const [done] = await tx
-      .update(orders)
-      .set({
-        status: "COMPLETED",
-        pickedUpAt: now,
-        ...(payAtWarung ? { paidAt: now } : {}),
-        pickupProofImageUrl: args.proofImageUrl ?? null,
-        totalFoodSavedGrams: foodGrams,
-        totalCo2AvoidedGrams: co2Grams,
-        // The buyer came after all: a cancel request still waiting is closed, not left pending.
-        cancelRequestStatus: sql`CASE WHEN ${orders.cancelRequestStatus} = 'PENDING' THEN 'REJECTED'::cancel_request_status ELSE ${orders.cancelRequestStatus} END`,
-        cancelRequestResponse: sql`CASE WHEN ${orders.cancelRequestStatus} = 'PENDING' THEN 'Pesanan sudah diambil.' ELSE ${orders.cancelRequestResponse} END`,
-        cancelRequestRespondedAt: sql`CASE WHEN ${orders.cancelRequestStatus} = 'PENDING' THEN ${now} ELSE ${orders.cancelRequestRespondedAt} END`,
-        updatedAt: now,
-      })
-      .where(and(eq(orders.id, o.id), inArray(orders.status, [...PICKABLE])))
-      .returning({ id: orders.id });
-    if (!done) throw new ApiError("ORDER_STATE_CONFLICT", "Status pesanan sudah berubah");
-    // Pay-at-warung portions stayed reserved until now: they are sold at the counter.
-    if (payAtWarung) await commitReservation(tx, o.id, now);
-
-    const [u] = await tx
-      .update(users)
-      .set({
-        totalFoodSavedGrams: sql`${users.totalFoodSavedGrams} + ${foodGrams}`,
-        totalCo2AvoidedGrams: sql`${users.totalCo2AvoidedGrams} + ${co2Grams}`,
-        totalMoneySavedIdr: sql`${users.totalMoneySavedIdr} + ${moneySaved}`,
-        loyaltyPoints: sql`${users.loyaltyPoints} + ${points}`,
-        updatedAt: now,
-      })
-      .where(eq(users.id, o.customerId))
-      .returning({ food: users.totalFoodSavedGrams, badge: users.badgeTier });
-    if (u) {
-      const badge = badgeTierForFoodSaved(u.food);
-      const rank = (t: string) => BADGE_TIERS.findIndex((b) => b.tier === t);
-      // Badges only go up (never downgrade a tier granted elsewhere).
-      if (rank(badge) > rank(u.badge)) await tx.update(users).set({ badgeTier: badge }).where(eq(users.id, o.customerId));
-    }
-
-    // The warung already holds the cash for a pay-at-warung order; only online payments are paid out.
-    if (!payAtWarung) {
-      await tx
-        .update(merchants)
-        .set({ walletBalanceIdr: sql`${merchants.walletBalanceIdr} + ${o.netMerchantPayoutIdr}`, updatedAt: now })
-        .where(eq(merchants.id, o.merchantId));
-    }
+    await completeOrderInTx(tx, o, {
+      allowedStatuses: PICKABLE,
+      now,
+      proofImageUrl: args.proofImageUrl ?? null,
+    });
     return "done";
   });
   if (outcome === "lapsed") throw new ApiError("PICKUP_WINDOW_CLOSED", LAPSED_TICKET_MESSAGE);

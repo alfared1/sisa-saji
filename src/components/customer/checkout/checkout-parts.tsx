@@ -6,7 +6,6 @@
  * PaymentMethodPicker and PriceAndImpactBreakdown.
  */
 import { useId, useRef, useState } from "react";
-import { toast } from "sonner";
 import {
   BikeIcon,
   CheckIcon,
@@ -14,7 +13,6 @@ import {
   FootprintsIcon,
   HandPlatterIcon,
   LeafIcon,
-  Loader2Icon,
   MapPinIcon,
   ReceiptTextIcon,
   RecycleIcon,
@@ -22,7 +20,6 @@ import {
   XIcon,
   ZapIcon,
 } from "lucide-react";
-import { DemoLockNotice } from "@/components/common/demo-lock-notice";
 import { ImpactLine } from "@/components/common/impact-line";
 import { Money } from "@/components/common/money";
 import {
@@ -44,12 +41,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
-import { useDeliveryInterest } from "@/hooks/use-delivery-interest";
-import { ApiClientError } from "@/lib/api/client";
-import { COLLECTIVE_DELIVERY_FEE_DISPLAY_IDR, PAY_AT_WARUNG_HOLD_MINUTES } from "@/lib/constants";
+import { PAY_AT_WARUNG_HOLD_MINUTES } from "@/lib/constants";
 import {
   CHECKOUT_PAYMENT_CHOICES,
   type CheckoutPaymentChoice,
+  type FulfillmentMethod,
   type PaymentMethod,
   type SessionUser,
   type Voucher,
@@ -105,14 +101,19 @@ function RadioDot({ checked, muted = false }: { checked: boolean; muted?: boolea
 }
 
 /**
- * How the order is collected. Self-pickup is the only way (docs/ARCHITECTURE.md, "Hanya ambil
- * sendiri"); "Titip Antar Kolektif" is shown as a disabled, not selectable option with
- * "Segera hadir" and a waiting list. Nothing here is sent with the checkout.
+ * How the order is fulfilled: self-pickup at the warung ("Ambil sendiri di warung")
+ * or courier delivery ("Jasa Pengantaran / Kurir", ShopeeFood / GoFood style).
  */
 export function PickupOptionsCard({
   merchant,
   userLocation,
-  user,
+  fulfillment,
+  onFulfillmentChange,
+  deliveryFeeIdr,
+  deliveryAddress,
+  onDeliveryAddressChange,
+  deliveryNotes,
+  onDeliveryNotesChange,
 }: {
   merchant: {
     id: string;
@@ -126,12 +127,24 @@ export function PickupOptionsCard({
     closes_at: string | null;
   } | null;
   userLocation: { lat: number; lng: number } | null;
-  user: SessionUser | null;
+  user?: SessionUser | null;
+  fulfillment: FulfillmentMethod;
+  onFulfillmentChange: (m: FulfillmentMethod) => void;
+  deliveryFeeIdr: number;
+  deliveryAddress: string;
+  onDeliveryAddressChange: (v: string) => void;
+  deliveryNotes: string;
+  onDeliveryNotesChange: (v: string) => void;
 }) {
   const walk = travelMinutes(merchant?.distance_m);
   const motor = travelMinutes(merchant?.distance_m, "motor");
+  const addrId = useId();
+  const notesId = useId();
+  const etaMin = motor ? Math.max(10, motor + 10) : 15;
+  const etaMax = etaMin + 10;
+
   return (
-    <CheckoutCard title="Cara ambil" icon={HandPlatterIcon}>
+    <CheckoutCard title="Metode Pengambilan" icon={HandPlatterIcon}>
       <div className="overflow-hidden rounded-2xl ring-1 ring-border">
         <div className="pointer-events-none h-32">
           {merchant ? (
@@ -186,194 +199,83 @@ export function PickupOptionsCard({
         </div>
       )}
 
-      <div role="radiogroup" aria-label="Cara ambil" className="mt-4 space-y-2">
-        <div
+      <div role="radiogroup" aria-label="Metode pengambilan" className="mt-4 space-y-2">
+        <button
+          type="button"
           role="radio"
-          aria-checked="true"
-          tabIndex={0}
-          className="flex items-center gap-3 rounded-2xl bg-brand-soft p-3 ring-2 ring-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          aria-checked={fulfillment === "PICKUP"}
+          onClick={() => onFulfillmentChange("PICKUP")}
+          className={cn(
+            "flex w-full items-center gap-3 rounded-2xl p-3 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+            fulfillment === "PICKUP" ? "bg-brand-soft ring-2 ring-primary" : "bg-card ring-1 ring-border hover:bg-muted/60",
+          )}
         >
-          <RadioDot checked />
-          <span className="min-w-0 flex-1 text-sm font-semibold">Ambil sendiri ke warung</span>
-          <span className="shrink-0 text-sm font-extrabold tabular-nums">Rp 0</span>
-        </div>
-        <div
-          role="radio"
-          aria-checked="false"
-          aria-disabled="true"
-          tabIndex={-1}
-          className="flex items-start gap-3 rounded-2xl bg-muted/50 p-3 ring-1 ring-border"
-        >
-          <span className="mt-0.5">
-            <RadioDot checked={false} muted />
-          </span>
+          <RadioDot checked={fulfillment === "PICKUP"} />
           <span className="min-w-0 flex-1">
-            <span className="block text-sm font-semibold text-muted-foreground">Titip Antar Kolektif</span>
-            <span className="mt-1 inline-flex rounded-full bg-warning-soft px-2 py-0.5 text-[11px] font-semibold text-amber-900 dark:text-amber-100">
-              Segera hadir
+            <span className="block text-sm font-semibold">Ambil di tempat</span>
+            <span className="block text-xs text-muted-foreground">Ambil langsung ke warung, tanpa ongkir</span>
+          </span>
+          <span className="shrink-0 text-sm font-extrabold tabular-nums">Rp 0</span>
+        </button>
+
+        <button
+          type="button"
+          role="radio"
+          aria-checked={fulfillment === "DELIVERY"}
+          onClick={() => onFulfillmentChange("DELIVERY")}
+          className={cn(
+            "flex w-full items-center gap-3 rounded-2xl p-3 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+            fulfillment === "DELIVERY" ? "bg-brand-soft ring-2 ring-primary" : "bg-card ring-1 ring-border hover:bg-muted/60",
+          )}
+        >
+          <RadioDot checked={fulfillment === "DELIVERY"} />
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-1.5 text-sm font-semibold">
+              <BikeIcon className="size-4 text-primary" aria-hidden />
+              Jasa Pengantaran (Kurir)
+            </span>
+            <span className="block text-xs text-muted-foreground">
+              Diantar kurir ke lokasimu · estimasi {etaMin}–{etaMax} mnt
             </span>
           </span>
-          <span className="shrink-0 text-sm font-semibold text-muted-foreground tabular-nums">
-            +{formatIdr(COLLECTIVE_DELIVERY_FEE_DISPLAY_IDR)}
-          </span>
-        </div>
+          <span className="shrink-0 text-sm font-extrabold tabular-nums">+{formatIdr(deliveryFeeIdr)}</span>
+        </button>
       </div>
 
-      <DeliveryInterestFooter user={user} />
-    </CheckoutCard>
-  );
-}
-
-/**
- * Waiting list under the pickup options: how many buyers want collective delivery, and
- * "Kabari saya" to add your kos or asrama (only the count is ever public). Demo accounts
- * are refused by the API, so their form is locked here.
- */
-function DeliveryInterestFooter({ user }: { user: SessionUser | null }) {
-  const [open, setOpen] = useState(false);
-  const { data, register, cancel } = useDeliveryInterest({ userId: user?.id ?? null });
-  const mine = data?.mine ?? null;
-  const count = data?.count ?? null;
-  const countText = count === null ? null : count >= 1 ? `${count} orang ingin fitur ini` : "Jadilah yang pertama";
-
-  return (
-    <div className="mt-3 space-y-2 border-t border-border pt-3 text-xs text-muted-foreground">
-      <p>Saat ini hanya ambil sendiri di warung.</p>
-      {mine ? (
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <p className="min-w-0">
-            <span className="font-semibold text-foreground">Kamu sudah terdaftar ({mine.kos_name})</span>
-            {countText && <span className="block">{countText}</span>}
-          </p>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-9 rounded-xl px-2 text-xs font-semibold text-urgent hover:bg-urgent-soft hover:text-urgent"
-            disabled={cancel.isPending}
-            onClick={() =>
-              cancel.mutate(undefined, {
-                onSuccess: () => toast("Pendaftaran titip antar dibatalkan"),
-                onError: (err) => toast.error(err instanceof ApiClientError ? err.message : "Gagal membatalkan."),
-              })
-            }
-          >
-            {cancel.isPending && <Loader2Icon className="size-3.5 animate-spin" aria-hidden />}
-            Batalkan
-          </Button>
-        </div>
-      ) : (
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-          <p className="min-w-0">{countText}</p>
-          {user && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-9 rounded-xl px-3 text-xs font-semibold"
-              onClick={() => setOpen(true)}
-            >
-              Kabari saya
-            </Button>
-          )}
-        </div>
-      )}
-      {user && (
-        <DeliveryInterestSheet
-          open={open}
-          onOpenChange={setOpen}
-          demo={user.is_demo}
-          pending={register.isPending}
-          onSubmit={(kos) =>
-            register.mutate(
-              { kos_name: kos },
-              {
-                onSuccess: () => {
-                  setOpen(false);
-                  toast.success("Oke, nanti kami kabari.");
-                },
-                onError: (err) => toast.error(err instanceof ApiClientError ? err.message : "Gagal mendaftar. Coba lagi."),
-              },
-            )
-          }
-        />
-      )}
-    </div>
-  );
-}
-
-function DeliveryInterestSheet({
-  open,
-  onOpenChange,
-  demo,
-  pending,
-  onSubmit,
-}: {
-  open: boolean;
-  onOpenChange: (o: boolean) => void;
-  demo: boolean;
-  pending: boolean;
-  onSubmit: (kosName: string) => void;
-}) {
-  const inputId = useId();
-  const [kos, setKos] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  return (
-    <ResponsiveSheet open={open} onOpenChange={onOpenChange}>
-      <ResponsiveSheetContent className="mx-auto max-w-md rounded-t-3xl">
-        <ResponsiveSheetHeader className="text-left">
-          <ResponsiveSheetTitle className="text-lg font-bold">Kabari saya saat titip antar hadir</ResponsiveSheetTitle>
-          <ResponsiveSheetDescription>
-            Titip antar kolektif belum tersedia. Kami mencatat tempat antarmu (kos, asrama, kompleks, atau kantor) untuk menghitung minat, dan namanya tidak
-            ditampilkan ke orang lain.
-          </ResponsiveSheetDescription>
-        </ResponsiveSheetHeader>
-        <form
-          className="space-y-4 px-4 pb-6"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (demo || pending) return;
-            const name = kos.trim().replace(/\s+/g, " ");
-            if (name.length < 2) {
-              setError("Tulis nama tempatnya, minimal 2 huruf.");
-              return;
-            }
-            onSubmit(name);
-          }}
-        >
-          {demo && <DemoLockNotice message="Akun demo tidak bisa mendaftar. Masuk dengan akunmu sendiri." />}
-          <div className="space-y-1.5">
-            <label htmlFor={inputId} className="text-sm font-semibold text-muted-foreground">
-              Nama tempat antar
+      {fulfillment === "DELIVERY" && (
+        <div className="mt-3 space-y-3 rounded-2xl bg-muted/40 p-3 ring-1 ring-border">
+          <div>
+            <label htmlFor={addrId} className="block text-xs font-semibold text-foreground">
+              Alamat / patokan pengantaran
             </label>
             <Input
-              id={inputId}
-              value={kos}
-              maxLength={60}
-              placeholder="Contoh: Kos Melati, Perumahan Griya Asri"
-              disabled={demo}
-              onChange={(e) => {
-                setKos(e.target.value);
-                setError(null);
-              }}
-              className="h-12 rounded-xl text-base"
-              aria-invalid={error ? true : undefined}
-              aria-describedby={error ? `${inputId}-error` : undefined}
+              id={addrId}
+              value={deliveryAddress}
+              onChange={(e) => onDeliveryAddressChange(e.target.value)}
+              placeholder="Misal: Kos Melati No. 12, Jl. Babakan Raya"
+              maxLength={300}
+              className="mt-1.5 h-10 rounded-xl bg-card"
             />
-            {error && (
-              <p id={`${inputId}-error`} role="alert" className="text-xs font-medium text-destructive">
-                {error}
-              </p>
+            {deliveryAddress.trim().length > 0 && deliveryAddress.trim().length < 5 && (
+              <p className="mt-1 text-xs font-medium text-urgent">Tulis alamat minimal 5 karakter.</p>
             )}
           </div>
-          <p className="text-xs text-muted-foreground">
-            Rencana biaya titip antar {formatIdr(COLLECTIVE_DELIVERY_FEE_DISPLAY_IDR)} per pesanan. Belum ada yang ditagih.
-          </p>
-          <Button type="submit" className="h-12 w-full rounded-xl text-base font-semibold" disabled={demo || pending}>
-            {pending && <Loader2Icon className="size-4 animate-spin" aria-hidden />}
-            Kabari saya
-          </Button>
-        </form>
-      </ResponsiveSheetContent>
-    </ResponsiveSheet>
+          <div>
+            <label htmlFor={notesId} className="block text-xs font-semibold text-muted-foreground">
+              Catatan untuk kurir (opsional)
+            </label>
+            <Input
+              id={notesId}
+              value={deliveryNotes}
+              onChange={(e) => onDeliveryNotesChange(e.target.value)}
+              placeholder="Misal: Titip di pos satpam / pagar hijau"
+              maxLength={200}
+              className="mt-1.5 h-10 rounded-xl bg-card"
+            />
+          </div>
+        </div>
+      )}
+    </CheckoutCard>
   );
 }
 
@@ -783,6 +685,14 @@ export function PriceAndImpactBreakdown({
           <dt>Biaya layanan</dt>
           <dd className="font-semibold">{p.service_fee_idr > 0 ? <Money value={p.service_fee_idr} /> : "Gratis"}</dd>
         </div>
+        {p.delivery_fee_idr > 0 && (
+          <div className="flex justify-between gap-2">
+            <dt>Ongkos kirim</dt>
+            <dd className="font-semibold">
+              <Money value={p.delivery_fee_idr} />
+            </dd>
+          </div>
+        )}
         {p.voucher_discount_idr > 0 && (
           <div className="flex justify-between gap-2 text-primary">
             <dt>Voucher {voucherCode}</dt>

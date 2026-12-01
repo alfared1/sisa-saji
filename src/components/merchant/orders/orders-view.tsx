@@ -95,7 +95,7 @@ export function MerchantOrdersView() {
   const todayCount = useQuery({ ...ordersQuery("today", today, historyDate), enabled: ready && today !== "" }).data?.orders.length;
 
   const orders = query.data?.orders ?? [];
-  const waiting = orders.filter((o) => o.status === "PAID" || o.status === "READY_FOR_PICKUP");
+  const waiting = orders.filter((o) => o.status === "PAID" || o.status === "READY_FOR_PICKUP" || o.status === "OUT_FOR_DELIVERY");
   const unpaid = orders.filter((o) => o.status === "PENDING_PAYMENT");
   const payout = orders.filter((o) => o.status === "COMPLETED").reduce((s, o) => s + o.net_merchant_payout_idr, 0);
   const portions = orders.reduce((s, o) => s + portionsOf(o), 0);

@@ -67,7 +67,7 @@ export const REASON_INITIAL_PUBLISH = "INITIAL_PUBLISH";
 /** The warung set the discount of a live batch by hand. */
 export const REASON_MANUAL_OVERRIDE = "MANUAL_OVERRIDE";
 
-const PAID_STATES = ["PAID", "READY_FOR_PICKUP", "COMPLETED"] as const;
+const PAID_STATES = ["PAID", "READY_FOR_PICKUP", "OUT_FOR_DELIVERY", "COMPLETED"] as const;
 
 /* ------------------------------------------------------------------ */
 /* Quote                                                               */

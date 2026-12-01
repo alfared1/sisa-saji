@@ -301,6 +301,7 @@ describe("checkout logic", () => {
       subtotal_original_idr: 46000,
       subtotal_recovery_idr: 23000,
       service_fee_idr: 1500,
+      delivery_fee_idr: 0,
       voucher_discount_idr: 2000,
       total_idr: 22500,
       money_saved_idr: 25000,

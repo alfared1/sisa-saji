@@ -27,14 +27,24 @@ export function effectivePaymentMethod(isPilot: boolean, method: PaymentMethod):
 }
 
 /** Hold note under the "Kunci Porsi Sekarang" button. */
-export function holdNoteText(cash: boolean): string {
+export function holdNoteText(cash: boolean, isDelivery = false): string {
+  if (isDelivery) {
+    return cash
+      ? `Porsi ditahan ${PAY_AT_WARUNG_HOLD_MINUTES} menit. Siapkan uang tunai saat kurir tiba.`
+      : `Porsi dikunci ${Math.round(PAYMENT_TTL_SECONDS / 60)} menit. Setelah bayar, warung akan memanggil kurir.`;
+  }
   return cash
     ? `Porsi ditahan ${PAY_AT_WARUNG_HOLD_MINUTES} menit. Datang, tunjukkan QR atau PIN, lalu bayar di warung.`
     : `Porsi dikunci ${Math.round(PAYMENT_TTL_SECONDS / 60)} menit sampai kamu bayar.`;
 }
 
 /** Toast after a successful checkout. */
-export function lockedToastText(cash: boolean): string {
+export function lockedToastText(cash: boolean, isDelivery = false): string {
+  if (isDelivery) {
+    return cash
+      ? "Pesanan antar dibuat. Warung akan segera memanggil kurir."
+      : `Porsi dikunci ${Math.round(PAYMENT_TTL_SECONDS / 60)} menit. Selesaikan pembayaran agar kurir dipanggil.`;
+  }
   return cash
     ? `Porsi dikunci ${PAY_AT_WARUNG_HOLD_MINUTES} menit. Tunjukkan kode di warung.`
     : `Porsi dikunci ${Math.round(PAYMENT_TTL_SECONDS / 60)} menit. Selesaikan pembayaran.`;
@@ -60,6 +70,7 @@ export type PricePreview = {
   subtotal_original_idr: number;
   subtotal_recovery_idr: number;
   service_fee_idr: number;
+  delivery_fee_idr: number;
   voucher_discount_idr: number;
   total_idr: number;
   money_saved_idr: number;
@@ -76,9 +87,11 @@ export function previewTotals(args: {
   items: { quantity: number; unit_price_idr: number; original_price_idr: number; portion_weight_grams: number }[];
   voucher: Pick<Voucher, "discount_idr" | "min_subtotal_idr"> | null;
   serviceFeeIdr?: number;
+  deliveryFeeIdr?: number;
   method?: PaymentMethod;
 }): PricePreview {
   const fee = args.serviceFeeIdr ?? (args.method ? serviceFeeFor(args.method) : PLATFORM_COMMISSION_DEFAULT_IDR);
+  const deliveryFee = Math.max(0, args.deliveryFeeIdr ?? 0);
   const voucher = args.method === "BAYAR_DI_WARUNG" ? null : args.voucher;
   const recovery = args.items.reduce((s, i) => s + i.quantity * i.unit_price_idr, 0);
   const original = args.items.reduce((s, i) => s + i.quantity * i.original_price_idr, 0);
@@ -89,8 +102,9 @@ export function previewTotals(args: {
     subtotal_original_idr: original,
     subtotal_recovery_idr: recovery,
     service_fee_idr: fee,
+    delivery_fee_idr: deliveryFee,
     voucher_discount_idr: voucherDiscount,
-    total_idr: recovery + fee - voucherDiscount,
+    total_idr: recovery + fee + deliveryFee - voucherDiscount,
     money_saved_idr: original - recovery + voucherDiscount,
     food_saved_grams: food,
     co2_avoided_grams: co2GramsFromFoodGrams(food),

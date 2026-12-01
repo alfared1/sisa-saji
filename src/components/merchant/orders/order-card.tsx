@@ -1,9 +1,13 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { Clock3Icon, LeafIcon, PackageCheckIcon, RecycleIcon, ScanLineIcon } from "lucide-react";
+import { toast } from "sonner";
+import { BikeIcon, CheckCircle2Icon, Clock3Icon, LeafIcon, Loader2Icon, MapPinIcon, PackageCheckIcon, RecycleIcon, ScanLineIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ApiClientError, api } from "@/lib/api/client";
+import type { OrderResponse } from "@/lib/contracts";
 import { CountdownBadge } from "@/components/common/countdown-badge";
 import { OrderChatButton, OrderChatSheet } from "@/components/common/order-chat";
 import { useNow } from "@/hooks/use-now";
@@ -26,6 +30,7 @@ const STATUS_CLS: Record<OrderStatus, string> = {
   PENDING_PAYMENT: "bg-warning-soft text-amber-800 dark:text-amber-200",
   PAID: "bg-brand-soft text-brand-strong",
   READY_FOR_PICKUP: "bg-success-soft text-primary",
+  OUT_FOR_DELIVERY: "bg-brand-soft text-primary",
   COMPLETED: "bg-muted text-foreground/70",
   CANCELLED: "bg-urgent-soft text-urgent",
   EXPIRED: "bg-muted text-muted-foreground",
@@ -139,7 +144,30 @@ export function MerchantOrderCard({
   actions?: boolean;
   queue?: boolean;
 }) {
-  const waiting = order.status === "PAID" || order.status === "READY_FOR_PICKUP";
+  const isDelivery = order.fulfillment_method === "DELIVERY";
+  const waiting = order.status === "PAID" || order.status === "READY_FOR_PICKUP" || order.status === "OUT_FOR_DELIVERY";
+  const dispatch = useMutation({
+    mutationFn: () => api.post<OrderResponse>(`/orders/${order.id}/dispatch-delivery`, {}),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: merchantKeys.ordersAll });
+      void qc.invalidateQueries({ queryKey: merchantKeys.dashboard });
+      toast.success("Kurir dipanggil! Pesanan sedang diantar.");
+    },
+    onError: (err) => {
+      toast.error(err instanceof ApiClientError ? err.message : "Gagal memanggil kurir.");
+    },
+  });
+  const completeDeliv = useMutation({
+    mutationFn: () => api.post<OrderResponse>(`/orders/${order.id}/complete-delivery`),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: merchantKeys.ordersAll });
+      void qc.invalidateQueries({ queryKey: merchantKeys.dashboard });
+      toast.success("Pengantaran selesai!");
+    },
+    onError: (err) => {
+      toast.error(err instanceof ApiClientError ? err.message : "Gagal menyelesaikan pengantaran.");
+    },
+  });
   const qc = useQueryClient();
   const [chatOpen, setChatOpen] = useState(false);
   // A chat push opens /merchant/orders?chat=<order id>; once closed, the link does not reopen it.
@@ -188,6 +216,11 @@ export function MerchantOrderCard({
               </span>
             )}
             <PaymentChip order={order} />
+            {isDelivery && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 font-semibold text-primary">
+                <BikeIcon className="size-3" aria-hidden /> Antar (Kurir)
+              </span>
+            )}
             {order.uses_own_lunchbox && (
               <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 font-semibold text-primary">
                 <RecycleIcon className="size-3" aria-hidden /> Bawa wadah
@@ -199,6 +232,23 @@ export function MerchantOrderCard({
               </span>
             )}
           </div>
+          {isDelivery && order.delivery_address && (
+            <div className="mt-2 rounded-xl bg-muted/50 p-2.5 text-xs ring-1 ring-border">
+              <p className="flex items-start gap-1.5 font-semibold text-foreground">
+                <MapPinIcon className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden />
+                <span>{order.delivery_address}</span>
+              </p>
+              {order.delivery_notes && (
+                <p className="mt-0.5 pl-5 text-muted-foreground">Catatan: {order.delivery_notes}</p>
+              )}
+              {order.status === "OUT_FOR_DELIVERY" && order.courier && (
+                <p className="mt-1 pl-5 font-semibold text-primary">
+                  Kurir: {order.courier.name}
+                  {order.courier.vehicle ? ` (${order.courier.vehicle})` : ""}
+                </p>
+              )}
+            </div>
+          )}
           {(order.status === "CANCELLED" || order.status === "EXPIRED") && order.cancel_reason && (
             <p className="mt-1.5 text-xs leading-snug text-muted-foreground">{order.cancel_reason}</p>
           )}
@@ -212,7 +262,43 @@ export function MerchantOrderCard({
               {formatIdr(order.refund.amount_idr)} dikembalikan ke pembeli
             </p>
           )}
-          {queue && waiting && (
+          {isDelivery && waiting && (actions || queue) && (
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              {order.status !== "OUT_FOR_DELIVERY" ? (
+                <Button
+                  className="h-11 flex-1 rounded-xl text-sm font-semibold"
+                  disabled={dispatch.isPending}
+                  onClick={() => dispatch.mutate()}
+                >
+                  {dispatch.isPending ? <Loader2Icon className="size-4 animate-spin" aria-hidden /> : <BikeIcon className="size-4" aria-hidden />}
+                  Panggil Kurir & Kirim
+                </Button>
+              ) : (
+                <Button
+                  className="h-11 flex-1 rounded-xl text-sm font-semibold"
+                  disabled={completeDeliv.isPending}
+                  onClick={() => completeDeliv.mutate()}
+                >
+                  {completeDeliv.isPending ? (
+                    <Loader2Icon className="size-4 animate-spin" aria-hidden />
+                  ) : (
+                    <CheckCircle2Icon className="size-4" aria-hidden />
+                  )}
+                  Pesanan Tiba / Selesai
+                </Button>
+              )}
+              {queue && (
+                <OrderChatButton
+                  label="Chat"
+                  variant="outline"
+                  unread={order.unread_messages ?? 0}
+                  onClick={() => setChatOpen(true)}
+                  className="h-11 text-sm"
+                />
+              )}
+            </div>
+          )}
+          {!isDelivery && queue && waiting && (
             <div className="mt-2.5 grid grid-cols-2 gap-2">
               <Link
                 href="/merchant/orders/scan"
