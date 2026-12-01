@@ -1,8 +1,8 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-export function LogoMark({ className, title = "Larisin" }: { className?: string; title?: string }) {
-  return <Image src="/icons/icon-192.png?v=larisin" width={192} height={192} alt={title} unoptimized className={cn("size-9 shrink-0", className)} />;
+export function LogoMark({ className, title = "Larisin", loading }: { className?: string; title?: string; loading?: "eager" | "lazy" }) {
+  return <Image src="/icons/icon-192.png?v=larisin" width={192} height={192} alt={title} loading={loading} unoptimized className={cn("size-9 shrink-0", className)} />;
 }
 
 export function Logo({

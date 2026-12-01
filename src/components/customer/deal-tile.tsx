@@ -3,13 +3,10 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { CheckIcon, PlusIcon } from "lucide-react";
-import { CountdownBadge } from "@/components/common/countdown-badge";
-import { DiscountBadge } from "@/components/common/discount-badge";
-import { ImpactLine } from "@/components/common/impact-line";
 import { LaukSummary } from "@/components/common/lauk-summary";
-import { PhotoBadge } from "@/components/common/photo-badge";
-import { PriceTag } from "@/components/common/price-tag";
-import { TrustBadges } from "@/components/common/trust-badges";
+import { Money } from "@/components/common/money";
+import { LOW_STOCK_THRESHOLD } from "@/components/common/stock-badge";
+import { formatClockId } from "@/lib/time";
 import type { BatchCard } from "@/lib/contracts";
 import { cn } from "@/lib/utils";
 import { selectCartQuantityFor, useCartStore, type CartItem, type CartMerchant } from "@/stores/cart";
@@ -20,14 +17,6 @@ import { usePriceDropFlash } from "./hooks/use-batch-stream";
 import { distanceLine } from "./lib/format";
 import { cartItemFromBatch, cartMerchantFromBatch } from "./lib/queries";
 
-/**
- * Carousel tile for a single surplus batch (discover sections): tonight's photo (badged with
- * its upload time) or a placeholder, discount and "Tutup dalam" countdown, the lauk still
- * available (or the portion contents), the hygiene and portion chips, price and stock. The
- * body links to the warung, or, with `onOpenDetail`, is a button "Lihat detail <menu>"
- * that opens the menu detail. The add button keeps its own action and adds the first lauk
- * still available (changeable in the sheet and at checkout).
- */
 export function DealTile({
   batch,
   onAdd,
@@ -75,65 +64,25 @@ export function DealTile({
           imageUrl={batch.image_url}
           photo={batch.photo}
           alt={batch.menu_name}
-          className="aspect-[4/3] w-full"
+          className="aspect-[2/1] w-full"
           noPhotoLabel
-          photoOverlay={
-            batch.photo && !flash ? (
-              <PhotoBadge photo={batch.photo} variant="overlay" className="absolute top-2 right-2" />
-            ) : null
-          }
-        >
-          <DiscountBadge
-            pct={batch.discount_pct}
-            endIso={batch.pickup_end_time}
-            className="absolute top-2 left-2 shadow-soft"
-          />
-          <CountdownBadge
-            endIso={batch.pickup_end_time}
-            variant="solid"
-            className="absolute bottom-2 left-2 shadow-soft"
-          />
-          {flash && (
-            <span className="absolute top-2 right-2 animate-float-up rounded-full bg-deal px-2 py-1 text-[10px] font-semibold text-deal-foreground">
-              Harga turun!
-            </span>
+        />
+        <div className="p-3">
+          <h3 className="line-clamp-2 text-base leading-snug font-semibold">{batch.menu_name}</h3>
+          {batch.contents.length || batch.lauk_options.length ? (
+            <LaukSummary batch={batch} lines={2} className="mt-1" />
+          ) : (
+            batch.description && <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{batch.description}</p>
           )}
-        </FoodThumb>
-        <div className="space-y-1 p-3 pb-3.5">
-          <h3 className="line-clamp-1 text-sm font-semibold">{batch.menu_name}</h3>
-          <p className="line-clamp-1 text-xs text-muted-foreground">{batch.merchant_name}</p>
-          {/* Own line: on a narrow tile a long warung name would clamp the walking distance away. */}
-          {distance && <p className="text-xs text-muted-foreground tabular-nums">{distance}</p>}
-          <LaukSummary batch={batch} lines={1} className="text-[11px]" />
-          <TrustBadges
-            trust={batch.merchant_trust}
-            variant="short"
-            fullPortion={batch.full_portion}
-            className="gap-1 pt-0.5 [&>li]:px-1.5 [&>li]:text-[11px]"
-          />
-          {/*
-            Impact (secondary) runs full width; price + stock sit beside the add button.
-            min-h-12 keeps this block at least as tall as the button + ring, so a one-line
-            impact never sits on top of the button on wide tiles.
-          */}
-          <ImpactLine portionWeightGrams={batch.portion_weight_grams} className="text-[10px] font-medium" />
-          <div className="min-h-12 space-y-0.5 pt-0.5 pr-12">
-            <PriceTag
-              original={batch.original_price_idr}
-              selling={batch.selling_price_idr}
-              showBadge={false}
-              size="sm"
-              plate
-            />
-            <p
-              className={cn(
-                "flex flex-wrap gap-x-1 text-[11px] leading-snug font-semibold",
-                batch.available_stock <= 3 ? "text-deal" : "text-muted-foreground",
-              )}
-            >
-              {batch.available_stock <= 3 && <span className="whitespace-nowrap">Hampir Habis!</span>}
-              <span className="whitespace-nowrap">Sisa {batch.available_stock} porsi</span>
-            </p>
+          {!batch.full_portion && <p className="text-xs text-muted-foreground">Porsi lebih kecil</p>}
+          <p className="mt-2 truncate text-xs text-muted-foreground">{batch.merchant_name}</p>
+          {distance && <p className="text-xs text-muted-foreground">{distance}</p>}
+          <p className="mt-1 text-xs">Ambil sebelum <time dateTime={batch.pickup_end_time}>{formatClockId(batch.pickup_end_time)} WIB</time></p>
+          <div className="mt-2 flex min-h-11 flex-col justify-center pr-11">
+            <Money value={batch.selling_price_idr} className="text-lg font-bold text-deal" />
+            {batch.available_stock <= LOW_STOCK_THRESHOLD && (
+              <span className="text-xs text-muted-foreground">Sisa {batch.available_stock} porsi</span>
+            )}
           </div>
         </div>
       </Body>

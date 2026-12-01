@@ -9,6 +9,20 @@ async function liveMenuCount(page: Page): Promise<number> {
 }
 
 test.describe("discovery", () => {
+  test("a first-time mobile visitor can see the first menu and price without scrolling", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/discover");
+    const firstMenu = page.locator("article").filter({ has: page.getByRole("button", { name: /^Lihat detail / }) }).first();
+    const price = firstMenu.getByText(/^Rp\s?[\d.]+$/);
+    await expect(price).toBeInViewport({ ratio: 1 });
+    await expect(firstMenu.getByText(/Ambil sebelum/)).toBeInViewport({ ratio: 1 });
+    expect(await price.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+      return window.scrollY === 0 && el.closest("article")?.contains(hit);
+    })).toBe(true);
+  });
+
   test("sections render, category filter narrows, radius 2 → 5 km adds warung", async ({ page }) => {
     const first = page.waitForResponse((r) => r.url().includes("/api/v1/discover/nearby") && r.ok());
     await page.goto("/discover");

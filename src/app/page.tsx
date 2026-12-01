@@ -9,7 +9,7 @@
  */
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { AppSplash } from "@/components/shell/app-splash";
+import { LogoMark } from "@/components/common/logo";
 import { useSession } from "@/hooks/use-session";
 import { hasSeenTour, hasVisited } from "@/lib/pwa/visitor";
 import { useTicketsStore } from "@/stores/tickets";
@@ -37,5 +37,15 @@ export default function RootRedirectPage() {
     }
   }, [isLoading, isError, user, router]);
 
-  return <AppSplash label="Menyiapkan Larisin…" />;
+  return (
+    <main className="grid min-h-dvh place-items-center bg-background" role="status" aria-label="Membuka Larisin">
+      <div className="relative">
+        <LogoMark className="launch-mark size-20" title="" loading="eager" />
+        <div className="absolute inset-x-1/2 top-full mt-4 flex w-max -translate-x-1/2 flex-col items-center">
+          <span className="launch-name text-2xl font-extrabold tracking-tight text-primary">Larisin</span>
+          <span className="launch-status mt-2 text-sm text-muted-foreground">Menyiapkan aplikasi…</span>
+        </div>
+      </div>
+    </main>
+  );
 }

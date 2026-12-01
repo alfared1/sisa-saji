@@ -13,9 +13,9 @@
  * unfiltered list, so a batch opened from elsewhere still finds its data.
  *
  * Laptops (lg+): two areas. The ShellHeader becomes a sticky left rail card
- * (search, wrapped category chips, sort, radius, impact card, map shortcut);
+ * (search, wrapped category chips, sort, radius, map shortcut);
  * the main column shows the live status row and the sections as grids instead
- * of carousels (capped to full rows: 9 at 3 columns, 8 at 4). Desktop-only copies (sort/radius radios, rail impact card) are
+ * of carousels (capped to full rows: 9 at 3 columns, 8 at 4). Desktop-only copies (sort/radius radios) are
  * `hidden lg:*`, their phone counterparts `lg:hidden` (display:none, so no
  * duplicates for screen readers or Playwright).
  */
@@ -76,6 +76,7 @@ import { GuestImpactBanner, ImpactCard } from "../impact-card";
 import { MerchantCard } from "../merchant-card";
 import {
   HOT_DISCOUNT_PCT,
+  isBatchLive,
   NO_QUICK_FILTERS,
   applyQuickFilters,
   deriveDiscoverSections,
@@ -168,34 +169,23 @@ function GeoPrompt() {
   };
 
   return (
-    <div className="animate-float-up rounded-3xl bg-card p-4 shadow-soft ring-1 ring-border">
-      <div className="flex items-start gap-3">
-        <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand-strong">
-          <LocateFixedIcon className="size-5" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold">Cari surplus paling dekat denganmu</p>
-          <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-            Izinkan lokasi supaya radius 2 km dihitung dari posisimu. Sekarang kami pakai{" "}
-            <b className="text-foreground">{label}</b>.
-          </p>
-        </div>
-      </div>
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <Button variant="outline" className="h-11 rounded-xl font-semibold" onClick={dismiss}>
-          Pakai titik ini
-        </Button>
-        <Button
-          className="h-11 rounded-xl font-semibold"
-          disabled={isLocating}
-          onClick={async () => {
-            if (await request()) dismiss();
-          }}
-        >
-          {isLocating ? <Loader2Icon className="animate-spin" /> : <LocateFixedIcon />}
-          Izinkan lokasi
-        </Button>
-      </div>
+    <div className="flex min-w-0 items-center gap-1 border-b border-border text-xs">
+      <span className="min-w-0 flex-1 truncate text-muted-foreground" title={label}>Sekitar {label}</span>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="h-11 shrink-0 text-primary"
+        disabled={isLocating}
+        onClick={async () => {
+          if (await request()) dismiss();
+        }}
+      >
+        {isLocating ? <Loader2Icon className="animate-spin" /> : <LocateFixedIcon />}
+        Izinkan lokasi
+      </Button>
+      <Button variant="ghost" size="icon" className="size-11 shrink-0" onClick={dismiss} aria-label="Pakai titik ini">
+        <XIcon />
+      </Button>
     </div>
   );
 }
@@ -232,7 +222,7 @@ function ImpactSlot() {
   return session.user ? <ImpactCard name={session.user.full_name} /> : <GuestImpactBanner />;
 }
 
-/** lg+ rail extras: sort, radius, impact card, map shortcut. */
+/** lg+ rail extras: sort, radius, map shortcut. */
 function DesktopRail({ sort, onSort }: { sort: Sort; onSort: (s: Sort) => void }) {
   return (
     <div className="hidden lg:mt-5 lg:block lg:space-y-5 lg:pb-2">
@@ -246,7 +236,6 @@ function DesktopRail({ sort, onSort }: { sort: Sort; onSort: (s: Sort) => void }
         />
       </div>
       <RadiusSegmented />
-      <ImpactSlot />
       <Link
         href="/map"
         className="group flex items-center gap-3 rounded-2xl bg-brand-soft/70 p-3 ring-1 ring-primary/15 transition-colors outline-none hover:bg-brand-soft focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -335,6 +324,8 @@ export function DiscoverScreen() {
   const loading = !hydrated || (query.isPending && !query.data);
   const filtered = Boolean(category || q);
   const showMatches = filtered || quickOn;
+  const showRegularMenus = !showMatches && sections.urgent.length === 0 && sections.ceban.length === 0;
+  const listedMenus = showRegularMenus ? matchBatches.filter((b) => isBatchLive(b, now)) : matchBatches;
   const bigger = nextRadius(params.radius_m, RADIUS_OPTIONS);
   // A wider radius cannot add warung closer than the active distance chip.
   const offerBigger = quickDistanceM === null ? bigger : null;
@@ -402,25 +393,9 @@ export function DiscoverScreen() {
         <DesktopRail sort={sort} onSort={setSort} />
       </ShellHeader>
 
-      <div className="flex min-w-0 flex-col gap-6 px-4 pt-4 pb-6 lg:gap-8 lg:pt-6">
+      <div className="flex min-w-0 flex-col gap-3 px-4 pt-1 pb-6 lg:gap-8 lg:pt-6">
         <OfflineTicketBanner offline={offline} />
         <GeoPrompt />
-
-        {!showMatches && (
-          <div className="lg:hidden">
-            <ImpactSlot />
-          </div>
-        )}
-
-        {/* What the page answers: how many warung are still open within reach. */}
-        {!loading && !isEmpty && (
-          <div className="-mb-3">
-            <h2 className="text-xl leading-tight font-bold text-balance lg:text-3xl">
-              {sections.merchants.length} warung masih buka dalam {scopeLabel}
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">Harga turun otomatis menjelang tutup. Ambil sendiri di warung, tanpa kurir.</p>
-          </div>
-        )}
 
         {/* Live status + manual refresh */}
         <div className="-mb-2 flex items-center justify-between gap-2">
@@ -450,8 +425,6 @@ export function DiscoverScreen() {
             {query.isFetching ? "Memuat" : "Perbarui"}
           </Button>
         </div>
-
-        <HungerAlertBanner />
 
         {loading ? (
           <DiscoverSkeleton />
@@ -511,12 +484,12 @@ export function DiscoverScreen() {
 
             {/* Search / category / quick filter: show the matching menus themselves (tap →
                 quick order), not only the warung cards they belong to. */}
-            {showMatches && matchBatches.length > 0 && (
+            {(showMatches || showRegularMenus) && listedMenus.length > 0 && (
               <section aria-labelledby="sec-match" className="space-y-3">
                 <SectionHeader
                   id="sec-match"
-                  title="Menu yang Cocok"
-                  subtitle={`${matchBatches.length} menu ${q ? `untuk “${q}”` : category ? "di kategori ini" : "sesuai filter cepat"}`}
+                  title={showMatches ? "Menu yang Cocok" : "Menu sekitar"}
+                  subtitle={showMatches ? `${listedMenus.length} menu ${q ? `untuk “${q}”` : category ? "di kategori ini" : "sesuai filter cepat"}` : undefined}
                   icon={SearchIcon}
                   iconClassName="text-primary"
                 />
@@ -526,7 +499,7 @@ export function DiscoverScreen() {
                     query.isPlaceholderData && "opacity-60",
                   )}
                 >
-                  {matchBatches.map((b) => (
+                  {listedMenus.map((b) => (
                     <DynamicPriceMenuCard
                       key={b.batch_id}
                       batch={b}
@@ -621,6 +594,8 @@ export function DiscoverScreen() {
             </section>
           </>
         )}
+        <HungerAlertBanner />
+        {!showMatches && <ImpactSlot />}
       </div>
       {/* xl+: the same warung on the map, beside the list. */}
       <aside className="hidden xl:sticky xl:top-20 xl:mt-4 xl:block" aria-label="Peta sekitar">
