@@ -40,7 +40,6 @@ const PROMO_SLIDES = [
     subtitle: "Menu & lauk jelas dari warung sekitar, ambil sendiri sebelum tutup.",
     cta: "Lihat menu",
     href: "#sec-ceban",
-    tone: "from-primary via-primary to-deep",
   },
   {
     id: "ambil-sendiri",
@@ -49,7 +48,6 @@ const PROMO_SLIDES = [
     subtitle: "Kunci porsinya sekarang, bayar QRIS atau tunai langsung di warung.",
     cta: "Buka peta",
     href: "/map",
-    tone: "from-deep via-primary to-emerald-700",
   },
   {
     id: "dampak",
@@ -58,7 +56,6 @@ const PROMO_SLIDES = [
     subtitle: "Pantau gram pangan dan emisi CO₂e yang berhasil kamu cegah.",
     cta: "Lihat dampak",
     href: "/impact",
-    tone: "from-emerald-700 via-primary to-teal-700",
   },
 ] as const;
 
@@ -81,20 +78,17 @@ export function DiscoverPromoBanner({ className }: { className?: string }) {
           <Link
             key={slide.id}
             href={slide.href}
-            className={cn(
-              "relative flex w-full shrink-0 snap-center items-center justify-between gap-3 overflow-hidden rounded-2xl bg-gradient-to-br p-4 text-white shadow-soft outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-              slide.tone,
-            )}
+            className="relative flex w-full shrink-0 snap-center items-center justify-between gap-4 overflow-hidden rounded-2xl ss-anyaman bg-deep p-4 text-on-deep ring-1 ring-white/10 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <div className="min-w-0 flex-1 space-y-1">
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-bold tracking-wide uppercase">
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-on-deep uppercase">
                 <SparklesIcon className="size-3" aria-hidden />
                 {slide.tag}
               </span>
-              <p className="text-base leading-snug font-extrabold">{slide.title}</p>
-              <p className="line-clamp-2 text-xs leading-relaxed text-white/85">{slide.subtitle}</p>
+              <p className="text-base leading-snug font-extrabold text-on-deep">{slide.title}</p>
+              <p className="line-clamp-2 text-xs leading-relaxed text-on-deep/80">{slide.subtitle}</p>
             </div>
-            <span className="shrink-0 rounded-full bg-amber-300 px-3 py-1.5 text-xs font-bold text-slate-900 shadow-sm">
+            <span className="shrink-0 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-deep shadow-sm">
               {slide.cta}
             </span>
           </Link>
@@ -138,13 +132,13 @@ export function DiscoverUserCard({ className }: { className?: string }) {
         href={session.user ? "/impact" : "/auth/login"}
         className="group block overflow-hidden rounded-2xl bg-card shadow-soft ring-1 ring-border outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
-        <div className="flex items-center gap-3 bg-gradient-to-r from-primary to-deep px-4 py-3 text-white">
-          <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-white/20 ring-2 ring-white/30">
+        <div className="flex items-center gap-3 bg-deep px-4 py-3 text-on-deep">
+          <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25">
             <AwardIcon className="size-5" aria-hidden />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs text-white/85">Hi, {name}</p>
-            <p className="text-sm font-bold">{tier}</p>
+            <p className="truncate text-xs text-on-deep/80">Hi, {name}</p>
+            <p className="text-sm font-bold text-on-deep">{tier}</p>
           </div>
           <ChevronRightIcon className="size-4 shrink-0 opacity-85 transition-transform group-hover:translate-x-0.5" aria-hidden />
         </div>
@@ -163,7 +157,7 @@ export function DiscoverUserCard({ className }: { className?: string }) {
 
       <div className="grid grid-cols-2 divide-x divide-border overflow-hidden rounded-2xl bg-card shadow-soft ring-1 ring-border">
         <Link href="/impact" className="flex items-center gap-2.5 px-3.5 py-2.5 transition-colors hover:bg-muted/50">
-          <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300">
+          <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-deal-soft text-deal">
             <WalletIcon className="size-4" aria-hidden />
           </span>
           <div className="min-w-0">
@@ -189,17 +183,14 @@ export function DiscoverUserCard({ className }: { className?: string }) {
   );
 }
 
-const CATEGORY_META: Record<
-  MenuCategory,
-  { icon: LucideIcon; tint: string }
-> = {
-  MAKANAN_BERAT: { icon: UtensilsIcon, tint: "bg-orange-50 text-orange-600 dark:bg-orange-950/60 dark:text-orange-300" },
-  MAKANAN_RINGAN: { icon: CookieIcon, tint: "bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300" },
-  MAKANAN_VEGAN: { icon: LeafIcon, tint: "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300" },
-  MINUMAN: { icon: CoffeeIcon, tint: "bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-300" },
-  ROTI_PASTRY: { icon: CroissantIcon, tint: "bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-300" },
-  BAHAN_MAKANAN: { icon: ShoppingBasketIcon, tint: "bg-lime-50 text-lime-700 dark:bg-lime-950/60 dark:text-lime-300" },
-  MYSTERY_BAG: { icon: PackageIcon, tint: "bg-muted text-muted-foreground" },
+const CATEGORY_ICONS: Record<MenuCategory, LucideIcon> = {
+  MAKANAN_BERAT: UtensilsIcon,
+  MAKANAN_RINGAN: CookieIcon,
+  MAKANAN_VEGAN: LeafIcon,
+  MINUMAN: CoffeeIcon,
+  ROTI_PASTRY: CroissantIcon,
+  BAHAN_MAKANAN: ShoppingBasketIcon,
+  MYSTERY_BAG: PackageIcon,
 };
 
 /** 4-column icon category grid matching the reference mobile home layout. */
@@ -212,13 +203,12 @@ export function CategoryIconGrid({
   onChange: (value: MenuCategory | null) => void;
   className?: string;
 }) {
-  const items: { key: MenuCategory | null; label: string; icon: LucideIcon; tint: string }[] = [
-    { key: null, label: "Semua", icon: SparklesIcon, tint: "bg-brand-soft text-primary" },
+  const items: { key: MenuCategory | null; label: string; icon: LucideIcon }[] = [
+    { key: null, label: "Semua", icon: SparklesIcon },
     ...BUYER_MENU_CATEGORIES.map((c) => ({
       key: c,
       label: MENU_CATEGORY_LABELS[c],
-      icon: CATEGORY_META[c].icon,
-      tint: CATEGORY_META[c].tint,
+      icon: CATEGORY_ICONS[c],
     })),
   ];
 
@@ -226,7 +216,7 @@ export function CategoryIconGrid({
     <section aria-label="Kategori" className={cn("space-y-2.5", className)}>
       <h2 className="text-sm font-bold">Kategori</h2>
       <div role="radiogroup" aria-label="Kategori" className="grid grid-cols-4 gap-2.5">
-        {items.map(({ key, label, icon: Icon, tint }) => {
+        {items.map(({ key, label, icon: Icon }) => {
           const active = value === key;
           return (
             <button
@@ -240,10 +230,15 @@ export function CategoryIconGrid({
               <span
                 className={cn(
                   "inline-flex size-14 items-center justify-center rounded-2xl bg-card shadow-soft ring-1 transition-all group-focus-visible:ring-3 group-focus-visible:ring-ring/50",
-                  active ? "ring-2 ring-primary bg-brand-soft/60" : "ring-border group-hover:bg-muted/60",
+                  active ? "bg-brand-soft/60 ring-2 ring-primary" : "ring-border group-hover:bg-muted/60",
                 )}
               >
-                <span className={cn("inline-flex size-9 items-center justify-center rounded-xl", tint)}>
+                <span
+                  className={cn(
+                    "inline-flex size-9 items-center justify-center rounded-xl transition-colors",
+                    active ? "bg-brand-soft text-primary" : "bg-muted text-foreground/80",
+                  )}
+                >
                   <Icon className="size-5" aria-hidden />
                 </span>
               </span>
