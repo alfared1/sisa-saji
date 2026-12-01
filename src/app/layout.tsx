@@ -11,17 +11,17 @@ const jakarta = Plus_Jakarta_Sans({
   weight: ["400", "500", "600", "700", "800"],
 });
 
-const TITLE = "Sisa-Saji: Makan Malam Hemat dari Warung Terdekat";
+const TITLE = "Larisin | Makanan enak di sekitarmu";
 const DESCRIPTION =
-  "Makan malam kenyang mulai Rp 10.000 dari warung terdekat sebelum tutup. Menu jelas, porsi normal, ambil sendiri.";
+  "Temukan porsi berlebih dari restoran, kafe, toko roti, dan warung di sekitarmu. Pesan dengan harga hemat dan ambil sendiri di lokasi mitra.";
 
 export const metadata: Metadata = {
   title: {
     default: TITLE,
-    template: "%s · Sisa-Saji",
+    template: "%s · Larisin",
   },
   description: DESCRIPTION,
-  applicationName: "Sisa-Saji",
+  applicationName: "Larisin",
   keywords: [
     "makan murah Bogor",
     "makan malam hemat",
@@ -34,14 +34,14 @@ export const metadata: Metadata = {
   ],
   appleWebApp: {
     capable: true,
-    title: "Sisa-Saji",
+    title: "Larisin",
     statusBarStyle: "default",
   },
   formatDetection: { telephone: false },
   openGraph: {
     type: "website",
     locale: "id_ID",
-    siteName: "Sisa-Saji",
+    siteName: "Larisin",
     title: TITLE,
     description: DESCRIPTION,
   },

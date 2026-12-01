@@ -1,6 +1,6 @@
 @echo off
 setlocal
-rem Sisa-Saji: stops the demo processes started from THIS folder
+rem Larisin: stops the demo processes started from THIS folder
 rem (npm run demo, next start/dev, PGlite database, worker). Other node
 rem processes on this computer are not touched.
 rem   stop-demo.cmd            stop them

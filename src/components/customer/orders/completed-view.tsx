@@ -70,7 +70,7 @@ async function shareImpact(order: OrderDetail) {
   const url = `${window.location.origin}/welcome`;
   try {
     if (navigator.share) {
-      await navigator.share({ title: "Dampak Sisa-Saji", text, url });
+      await navigator.share({ title: "Dampak Larisin", text, url });
       return;
     }
   } catch (e) {

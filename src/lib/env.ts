@@ -149,7 +149,7 @@ export function getSmtpConfig(): SmtpConfig | null {
   const host = read("SMTP_HOST", z.string().regex(/^[^\s/:]+$/, "use a host name such as smtp.gmail.com").default("smtp.gmail.com"));
   const port = read("SMTP_PORT", z.coerce.number().int().min(1).max(65535).default(465));
   // Header-safe display name: no quotes, angle brackets or line breaks.
-  const fromName = raw("SMTP_FROM_NAME")?.replace(/["<>\r\n]/g, "").trim() || "Sisa-Saji";
+  const fromName = raw("SMTP_FROM_NAME")?.replace(/["<>\r\n]/g, "").trim() || "Larisin";
   return { host, port, secure: port === 465, user, pass, fromName };
 }
 

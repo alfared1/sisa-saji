@@ -54,7 +54,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="mx-auto w-full max-w-lg">
           <Link
             href="/welcome"
-            aria-label="Beranda Sisa-Saji"
+            aria-label="Beranda Larisin"
             className="inline-flex w-fit rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-white/60"
           >
             <Logo tone="onImpact" />
@@ -62,8 +62,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
           <h2 className="mt-10 text-4xl leading-tight font-bold xl:text-[2.75rem] [@media(max-height:760px)]:mt-6 [@media(max-height:760px)]:text-3xl">Makan malam kenyang mulai Rp 10.000</h2>
           <p className="mt-3 max-w-md text-base leading-relaxed text-white/85">
-            Warung di sekitarmu menjual porsi yang belum laku menjelang tutup. Harganya turun mendekati jam tutup, tapi tidak
-            pernah di bawah harga lantai warung.
+            Mitra kuliner di sekitarmu menawarkan porsi berlebih menjelang tutup. Harganya turun mendekati jam tutup, tapi tidak
+            pernah di bawah harga minimum mitra.
           </p>
           <div className="mt-8 [@media(max-height:760px)]:mt-5">
             <PriceDropExample />
@@ -79,7 +79,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <div className="flex min-h-dvh flex-col">
         {/* lg+: the brand panel already shows the logo, so only the theme toggle stays here. */}
         <header className="safe-top mx-auto flex h-16 w-full max-w-md items-center justify-between gap-3 px-4 lg:max-w-[32rem]">
-          <Link href="/welcome" aria-label="Kembali ke beranda Sisa-Saji" className="lg:hidden">
+          <Link href="/welcome" aria-label="Kembali ke beranda Larisin" className="lg:hidden">
             <Logo />
           </Link>
           <ThemeToggle className="-mr-1.5 ml-auto" />

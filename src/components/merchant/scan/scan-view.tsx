@@ -79,7 +79,7 @@ export function PickupScanView() {
     (raw: string, source: "pin" | "camera") => {
       const parsed = parsePickupCode(raw);
       if (!parsed) {
-        const msg = source === "camera" ? "QR ini bukan tiket Sisa-Saji." : "Masukkan 4 digit kode, contoh SJ-4829.";
+        const msg = source === "camera" ? "QR ini bukan tiket Larisin." : "Masukkan 4 digit kode, contoh SJ-4829.";
         if (source === "camera") toast.error(msg, { id: "scan-invalid" });
         fail(msg);
         return;

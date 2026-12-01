@@ -379,7 +379,7 @@ async function start() {
   if (major < 22) fail(`butuh Node.js 22 atau lebih baru (terpasang: ${process.versions.node}).`);
   if (!existsSync(NEXT_BIN)) fail("node_modules belum lengkap. Jalankan: npm install");
 
-  console.log(bold("\n  Sisa-Saji — mode demo (produksi)\n"));
+  console.log(bold("\n  Larisin — mode demo (produksi)\n"));
 
   // 1. Secrets
   await step("secrets", tsx("scripts/gen-secrets.ts", "--file", ENV_FILE));
@@ -440,7 +440,7 @@ async function start() {
   const lan = lanAddress();
   const lines = [
     "",
-    bold("  Sisa-Saji siap!"),
+    bold("  Larisin siap!"),
     "",
     `  Pembeli     ${base}/welcome`,
     `  Mitra       ${base}/merchant/dashboard`,

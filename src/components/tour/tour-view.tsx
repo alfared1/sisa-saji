@@ -285,14 +285,14 @@ export function TourView() {
 
         {/* overflow-x-clip (not hidden): clips the sideways slide travel without breaking the sticky bar. */}
         <main id="konten" className="mx-auto flex w-full max-w-md flex-1 flex-col overflow-x-clip px-4 md:max-w-5xl md:px-8 lg:max-w-6xl">
-          <h1 className="sr-only">Tur aplikasi Sisa-Saji</h1>
+          <h1 className="sr-only">Tur aplikasi Larisin</h1>
           <p id={HINT_ID} className="sr-only">
             Tekan panah kiri atau kanan untuk berpindah langkah.
           </p>
           <div
             role="region"
             aria-roledescription="carousel"
-            aria-label="Tur Sisa-Saji"
+            aria-label="Tur Larisin"
             aria-describedby={HINT_ID}
             onKeyDown={onRegionKeyDown}
             // md+: two columns, both centred in the viewport (the 1fr rows above and below take the slack).

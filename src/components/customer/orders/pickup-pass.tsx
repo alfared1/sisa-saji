@@ -58,7 +58,7 @@ function PayAtWarungCard({ order }: { order: OrderDetail }) {
       <p className="mt-1 text-2xl font-extrabold tabular-nums">{formatIdr(order.total_customer_paid_idr)}</p>
       <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
         {audience === "pilot"
-          ? "Tunai atau QRIS milik warung, saat kamu mengambil. Warung ini ikut uji coba Sisa-Saji, jadi tanpa biaya layanan."
+          ? "Tunai atau QRIS milik warung, saat kamu mengambil. Warung ini ikut uji coba Larisin, jadi tanpa biaya layanan."
           : "Tunai atau QRIS milik warung, saat kamu mengambil. Tanpa biaya layanan."}
       </p>
       {audience === "demo" && (

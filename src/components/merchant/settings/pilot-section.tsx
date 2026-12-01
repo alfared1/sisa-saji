@@ -33,7 +33,7 @@ function parsePortions(text: string): number | null {
  * count is what it is compared with (portions given away, fed to animals or composted are
  * not waste on either side).
  */
-const BASELINE_QUESTION = "Sebelum pakai Sisa-Saji, biasanya berapa porsi yang dibuang per malam?";
+const BASELINE_QUESTION = "Sebelum pakai Larisin, biasanya berapa porsi yang dibuang per malam?";
 const BASELINE_HINT =
   "Hitung yang masuk tempat sampah saja, bukan yang dibagikan, jadi pakan, atau dikompos. Perkiraan saja, misalnya rata-rata seminggu terakhir. Angka ini dibandingkan dengan porsi dibuang di laporan sisa setiap malam, dan tidak bisa diubah setelah disimpan.";
 const SELF_REPORTED_NOTE =
@@ -65,8 +65,7 @@ function BaselineField({ id, value, onChange }: { id: string; value: string; onC
   );
 }
 
-/** "Sisa-Saji" that never breaks at its hyphen. */
-const Brand = () => <span className="whitespace-nowrap">Sisa-Saji</span>;
+const Brand = () => <span className="whitespace-nowrap">Larisin</span>;
 
 /** Why the join form is not offered (on-screen login codes, pilot closed), or null. Demo accounts are handled apart. */
 function blockedNotice(a: PilotAvailability): { title: string; body: React.ReactNode } | null {
@@ -108,7 +107,7 @@ function PayoutCheck({ merchant }: { merchant: MerchantProfile }) {
 }
 
 /**
- * Field pilot: a real warung enters the invite code from the Sisa-Saji team and how many
+ * Field pilot: a real warung enters the invite code from the Larisin team and how many
  * portions it usually threw away per night before. From then on its customers pay at the
  * counter, and its verified pickups and leftover reports count in /uji-coba. The form is
  * only offered when the server allows joining (GET /merchant/pilot).
@@ -243,7 +242,7 @@ export function PilotSection({ merchant }: { merchant: MerchantProfile }) {
               autoComplete="off"
               autoCapitalize="characters"
               className="h-11 rounded-xl"
-              placeholder="Dari tim Sisa-Saji"
+              placeholder="Dari tim Larisin"
             />
           </div>
           <BaselineField id={baselineId} value={baseline} onChange={setBaseline} />

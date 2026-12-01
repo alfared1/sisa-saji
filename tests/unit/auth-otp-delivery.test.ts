@@ -31,7 +31,7 @@ const nodemailerMock = vi.hoisted(() => ({
 vi.mock("nodemailer", () => ({ createTransport: nodemailerMock.createTransport }));
 
 const CODE = "482915";
-const BOTH: OtpProviders = { resend: { apiKey: "re_test_key_123", from: "Sisa-Saji <kode@sisasaji.id>" }, fonnteToken: "fonnte-token-123" };
+const BOTH: OtpProviders = { resend: { apiKey: "re_test_key_123", from: "Larisin <kode@sisasaji.id>" }, fonnteToken: "fonnte-token-123" };
 const NONE: OtpProviders = { resend: null, fonnteToken: null };
 const SMTP: SmtpConfig = {
   host: "smtp.gmail.com",
@@ -39,7 +39,7 @@ const SMTP: SmtpConfig = {
   secure: true,
   user: "kode.sisasaji@gmail.com",
   pass: "abcdefghijklmnop",
-  fromName: "Sisa-Saji",
+  fromName: "Larisin",
 };
 const email: OtpMessage = { channel: "EMAIL", to: "warung@contoh.id", code: CODE, expiresInSeconds: 300 };
 const wa: OtpMessage = { channel: "WHATSAPP", to: "+6281234567890", code: CODE, expiresInSeconds: 300 };
@@ -82,7 +82,7 @@ describe("deliverOtp", () => {
     expect(init.method).toBe("POST");
     expect((init.headers as Record<string, string>).authorization).toBe("Bearer re_test_key_123");
     const body = JSON.parse(String(init.body));
-    expect(body).toMatchObject({ from: "Sisa-Saji <kode@sisasaji.id>", to: ["warung@contoh.id"], subject: "Kode masuk Sisa-Saji" });
+    expect(body).toMatchObject({ from: "Larisin <kode@sisasaji.id>", to: ["warung@contoh.id"], subject: "Kode masuk Larisin" });
     expect(body.text).toContain(CODE);
     expect(body.text).toContain("5 menit");
     expect(init.signal).toBeInstanceOf(AbortSignal);
@@ -221,8 +221,8 @@ describe("env: isRealOtpDelivery", () => {
     process.env.OTP_EMAIL_FROM = "kode@sisasaji.id";
     expect(() => getResendConfig()).toThrow(/RESEND_API_KEY/);
     process.env.RESEND_API_KEY = "re_test_key_123";
-    process.env.OTP_EMAIL_FROM = "Sisa-Saji <kode@sisasaji.id>";
-    expect(getResendConfig()).toEqual({ apiKey: "re_test_key_123", from: "Sisa-Saji <kode@sisasaji.id>" });
+    process.env.OTP_EMAIL_FROM = "Larisin <kode@sisasaji.id>";
+    expect(getResendConfig()).toEqual({ apiKey: "re_test_key_123", from: "Larisin <kode@sisasaji.id>" });
     expect(getRealOtpChannels()).toEqual({ email: true, whatsapp: false });
     process.env.OTP_EMAIL_FROM = "bukan email";
     expect(() => getResendConfig()).toThrow(/OTP_EMAIL_FROM/);
@@ -239,15 +239,15 @@ describe("env: isRealOtpDelivery", () => {
       secure: true,
       user: "kode.sisasaji@gmail.com",
       pass: "abcdefghijklmnop",
-      fromName: "Sisa-Saji",
+      fromName: "Larisin",
     });
     expect(getRealOtpChannels()).toEqual({ email: true, whatsapp: false });
     expect(isRealOtpDelivery()).toBe(true);
 
     process.env.SMTP_HOST = "smtp.example.id";
     process.env.SMTP_PORT = "587";
-    process.env.SMTP_FROM_NAME = 'Kode "Sisa-Saji" <x>';
-    expect(getSmtpConfig()).toMatchObject({ host: "smtp.example.id", port: 587, secure: false, fromName: "Kode Sisa-Saji x" });
+    process.env.SMTP_FROM_NAME = 'Kode "Larisin" <x>';
+    expect(getSmtpConfig()).toMatchObject({ host: "smtp.example.id", port: 587, secure: false, fromName: "Kode Larisin x" });
     process.env.SMTP_PORT = "bukan-port";
     expect(() => getSmtpConfig()).toThrow(/Invalid environment variable SMTP_PORT/);
   });
@@ -271,7 +271,7 @@ describe("env: isRealOtpDelivery", () => {
     process.env.SMTP_USER = "kode.sisasaji@gmail.com";
     process.env.SMTP_PASS = "abcdefghijklmnop";
     process.env.RESEND_API_KEY = "re_test_key_123";
-    process.env.OTP_EMAIL_FROM = "Sisa-Saji <kode@sisasaji.id>";
+    process.env.OTP_EMAIL_FROM = "Larisin <kode@sisasaji.id>";
     const p = configuredOtpProviders();
     expect(p.smtp).toMatchObject({ user: "kode.sisasaji@gmail.com" });
     expect(p.resend).toBeNull();
@@ -370,9 +370,9 @@ describe("SMTP sender", () => {
     expect(m.factory).toHaveBeenCalledWith(SMTP, 10_000);
     expect(m.sent).toHaveLength(1);
     const mail = m.sent[0];
-    expect(mail.from).toEqual({ name: "Sisa-Saji", address: "kode.sisasaji@gmail.com" });
+    expect(mail.from).toEqual({ name: "Larisin", address: "kode.sisasaji@gmail.com" });
     expect(mail.to).toBe("warung@contoh.id");
-    expect(mail.subject).toBe("Kode masuk Sisa-Saji");
+    expect(mail.subject).toBe("Kode masuk Larisin");
     expect(mail.text).toContain(CODE);
     expect(mail.text).toContain("5 menit");
     expect(mail.html).toContain(CODE);

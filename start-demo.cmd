@@ -1,10 +1,10 @@
 @echo off
 setlocal
-rem Sisa-Saji: double-click to start the full demo (database, app, worker).
+rem Larisin: double-click to start the full demo (database, app, worker).
 rem Stop with Ctrl+C in this window, or run stop-demo.cmd.
 
 cd /d "%~dp0"
-title Sisa-Saji Demo
+title Larisin Demo
 
 where node >nul 2>nul
 if errorlevel 1 (

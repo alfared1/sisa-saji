@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 
 const NAV = [
   { href: "/welcome#cara-kerja", label: "Cara kerja", wideOnly: true },
-  { href: "/welcome#untuk-warung", label: "Untuk warung", wideOnly: true },
+  { href: "/welcome#untuk-warung", label: "Untuk mitra", wideOnly: true },
   { href: "/tentang", label: "Tentang", wideOnly: false },
   { href: "/uji-coba", label: "Uji coba", wideOnly: true },
 ] as const;
@@ -30,7 +30,7 @@ export function PublicHeader({ className }: { className?: string }) {
         </p>
       )}
       <header className={cn("safe-top mx-auto flex h-16 w-full max-w-6xl items-center gap-2 px-4 lg:px-8", className)}>
-        <Link href="/welcome" aria-label="Sisa-Saji, halaman depan" className="mr-auto rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+        <Link href="/welcome" aria-label="Larisin, halaman depan" className="mr-auto rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
           <Logo />
         </Link>
         <nav aria-label="Halaman publik" className="flex items-center">
@@ -67,7 +67,7 @@ export function PublicHeader({ className }: { className?: string }) {
 const FOOTER_LINKS = [
   { href: "/tentang", label: "Tentang" },
   { href: "/uji-coba", label: "Warung uji coba" },
-  { href: "/auth/login?role=MERCHANT", label: "Daftarkan warung" },
+  { href: "/auth/login?role=MERCHANT", label: "Daftar jadi mitra" },
   { href: "/auth/login", label: "Masuk" },
 ] as const;
 

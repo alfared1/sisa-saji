@@ -1,4 +1,4 @@
-# Local infrastructure for Sisa-Saji (alternative to `npm run db:local`).
+# Local infrastructure for Larisin (alternative to `npm run db:local`).
 #   docker compose up -d
 #   DATABASE_URL=postgres://sisasaji:sisasaji@127.0.0.1:5432/sisasaji
 services:

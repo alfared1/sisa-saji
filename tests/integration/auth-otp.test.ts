@@ -135,7 +135,7 @@ describe("POST /auth/otp/request", () => {
   it("a rejected SMTP password points to WhatsApp instead of the address, and retires the code", async () => {
     const address = `smtp-${randomInt(0, 10 ** 9)}@contoh.test`;
     const rejected = Object.assign(new Error("Invalid login"), { code: "EAUTH", responseCode: 535 });
-    const smtp = { host: "smtp.gmail.com", port: 465, secure: true, user: "kode.sisasaji@gmail.com", pass: "abcdefghijklmnop", fromName: "Sisa-Saji" };
+    const smtp = { host: "smtp.gmail.com", port: 465, secure: true, user: "kode.sisasaji@gmail.com", pass: "abcdefghijklmnop", fromName: "Larisin" };
     const err = await expectApiError(
       requestOtp(db, OtpRequestBody.parse({ email: address }), {
         devMode: false,
@@ -164,7 +164,7 @@ describe("POST /auth/otp/request", () => {
       command: "MAIL FROM",
       response: "550 5.4.5 Daily user sending limit exceeded.",
     });
-    const smtp = { host: "smtp.gmail.com", port: 465, secure: true, user: "kode.sisasaji@gmail.com", pass: "abcdefghijklmnop", fromName: "Sisa-Saji" };
+    const smtp = { host: "smtp.gmail.com", port: 465, secure: true, user: "kode.sisasaji@gmail.com", pass: "abcdefghijklmnop", fromName: "Larisin" };
     const err = await expectApiError(
       requestOtp(db, OtpRequestBody.parse({ email: address }), {
         devMode: false,

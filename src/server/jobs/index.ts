@@ -149,7 +149,7 @@ export async function runProactiveNotifications(db: Db, now: Date = new Date()):
       const ids = await subscriberIds(db, m.id, "notify_on_ai_prediction");
       summary.notifiedDevices += await sendPushToUsers(db, ids, {
         title: `Perkiraan malam ini: ${m.name}`,
-        body: `Diperkirakan ada ~${Math.round(Number(c.portions))} porsi surplus mulai pukul ${c.peak.slice(0, 5).replace(":", ".")}. Pantau diskonnya di Sisa-Saji!`,
+        body: `Diperkirakan ada ~${Math.round(Number(c.portions))} porsi surplus mulai pukul ${c.peak.slice(0, 5).replace(":", ".")}. Pantau diskonnya di Larisin!`,
         url: `/warung/${m.slug}`,
         tag: `prediction-${m.id}-${today}`,
       });

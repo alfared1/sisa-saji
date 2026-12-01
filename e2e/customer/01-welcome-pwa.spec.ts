@@ -11,13 +11,13 @@ test.describe("welcome + PWA", () => {
     await expect(impact.getByText("pesanan diambil")).toBeVisible();
     await expect(impact.getByText("Data demo", { exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "Makan malam dari warung di sekitarmu, harganya turun sebelum tutup.",
+      "Temukan porsi enak di sekitarmu dengan harga lebih hemat.",
     );
     // The price slider runs the real pricing rules and stops at the warung's minimum.
     const slider = page.getByRole("slider", { name: "Geser jam" });
     await slider.fill(String(21 * 60 + 45));
     await expect(page.getByText(/naik ke harga minimum warung Rp\s10\.000\./)).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Dari Beranda sampai pintu warung" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Cara memesan dan mengambil porsi" })).toBeVisible();
     await expect(page.getByText(/porsi ditahan 30 menit, paling banyak 3 porsi/)).toBeVisible();
     await expect(page.getByRole("link", { name: "Masuk" }).first()).toBeVisible();
   });
@@ -26,6 +26,7 @@ test.describe("welcome + PWA", () => {
     const res = await request.get("/manifest.webmanifest");
     expect(res.status()).toBe(200);
     const manifest = (await res.json()) as { name: string; start_url: string; display: string; icons: { src: string }[] };
+    expect(manifest.name).toContain("Larisin");
     expect(manifest.display).toBe("standalone");
     expect(JSON.stringify(manifest)).not.toContain("70%");
     expect(manifest.icons.length).toBeGreaterThanOrEqual(3);

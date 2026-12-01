@@ -101,7 +101,7 @@ function SimulatedWalletDialog({
           <DialogHeader className="text-left">
             <DialogTitle className="text-lg font-bold">Bayar dengan {methodName}</DialogTitle>
             <DialogDescription className="text-sm">
-              Ke Sisa-Saji · {order.merchant.name}
+              Ke Larisin · {order.merchant.name}
             </DialogDescription>
           </DialogHeader>
           <dl className="mt-4 space-y-2 rounded-2xl bg-surface p-4 text-sm ring-1 ring-border">
@@ -233,7 +233,7 @@ export function PaymentView({ order }: { order: OrderDetail }) {
       <section className="rounded-3xl bg-card p-5 text-center shadow-card ring-1 ring-border">
         <div className="flex items-center justify-center gap-2">
           <span className="rounded-md bg-foreground px-2 py-1 text-xs font-black tracking-widest text-background">QRIS</span>
-          <span className="text-xs font-semibold text-muted-foreground">Sisa-Saji · {order.merchant.name}</span>
+          <span className="text-xs font-semibold text-muted-foreground">Larisin · {order.merchant.name}</span>
         </div>
         {walletName && (
           // GoPay / DANA are paid by scanning this QRIS from the wallet app; say so instead of implying a wallet link.

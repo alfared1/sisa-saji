@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { isServiceWorkerAutoEnabled, isServiceWorkerSupported, registerServiceWorker } from "@/lib/pwa/sw";
 
 function promptUpdate(worker: ServiceWorker) {
-  toast("Versi baru Sisa-Saji tersedia", {
+  toast("Versi baru Larisin tersedia", {
     id: "sw-update",
     description: "Muat ulang untuk memakai versi terbaru.",
     duration: Infinity,

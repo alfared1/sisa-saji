@@ -2,7 +2,7 @@
  * Nightly leftover reports: after closing, the warung records where the portions that
  * still did not sell went (given away, animal feed or maggot, compost, thrown away).
  * Pilot results compare the thrown-away part with the baseline the owner gave on joining,
- * which asks how many portions were usually THROWN AWAY per night before Sisa-Saji, so both
+ * which asks how many portions were usually THROWN AWAY per night before Larisin, so both
  * sides measure the same thing. Reports and baseline are self-reported by the warung.
  */
 import "server-only";

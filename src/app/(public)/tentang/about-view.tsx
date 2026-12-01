@@ -120,7 +120,7 @@ const SDGS = [
   {
     goal: "SDG 12.3",
     title: "Sampah pangan",
-    body: "Target mengurangi separuh sampah pangan per kapita di tingkat ritel dan konsumen pada 2030. Ini sasaran utama Sisa-Saji.",
+    body: "Target mengurangi separuh sampah pangan per kapita di tingkat ritel dan konsumen pada 2030. Ini sasaran utama Larisin.",
   },
   {
     goal: "SDG 2.1",
@@ -161,7 +161,7 @@ export function AboutView() {
             Porsi surplus warung, terjual sebelum <span className="text-primary">terbuang</span>.
           </h1>
           <p className="mt-4 max-w-prose text-lg leading-relaxed text-muted-foreground">
-            Sisa-Saji mempertemukan warung makan yang punya porsi belum laku menjelang tutup dengan pembeli di sekitarnya.
+            Larisin mempertemukan mitra kuliner yang punya porsi berlebih dengan pembeli di sekitarnya.
             Pembeli mendapat makanan dengan harga jauh lebih murah, warung tetap mendapat pemasukan, dan pangan tidak berakhir
             di tempat sampah.
           </p>
@@ -191,7 +191,7 @@ export function AboutView() {
         <Section
           id="riset"
           title="Riset pengguna"
-          lead="Survei awal tim Sisa-Saji terhadap 50 mahasiswa di Kabupaten dan Kota Bogor, kelompok pembeli pertama yang kami temui. Aplikasinya terbuka untuk semua orang. Angka di bawah adalah persentase responden. Hasilnya membentuk aplikasi ini: isi menu ditulis jelas, kebersihan dan porsi dinilai pembeli lain, jarak ke warung ditulis dalam meter dengan filter jalan kaki, dan porsi bisa dikunci sebelum berangkat."
+          lead="Survei awal tim Larisin terhadap 50 mahasiswa di Kabupaten dan Kota Bogor, kelompok pembeli pertama yang kami temui. Aplikasinya terbuka untuk semua orang. Angka di bawah adalah persentase responden. Hasilnya membentuk aplikasi ini: isi menu ditulis jelas, kebersihan dan porsi dinilai pembeli lain, jarak ke warung ditulis dalam meter dengan filter jalan kaki, dan porsi bisa dikunci sebelum berangkat."
         >
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {RESEARCH.map((r) => (

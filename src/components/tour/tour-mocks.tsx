@@ -366,7 +366,7 @@ function AmbilMock() {
         <Coachmark label="Tunjukkan ke kasir warung" radius="rounded-2xl" className="mt-1.5">
           <span className="px-2 py-0.5 text-[40px] leading-none font-black tracking-[0.08em] tabular-nums">SJ-8515</span>
         </Coachmark>
-        <QrCodeView value="SISA-SAJI TUR CONTOH SJ-8515" size={120} label="Kode QR contoh" className="mt-[calc(52px/var(--z))]" />
+        <QrCodeView value="LARISIN TUR CONTOH SJ-8515" size={120} label="Kode QR contoh" className="mt-[calc(52px/var(--z))]" />
       </div>
     </article>
   );
@@ -611,7 +611,7 @@ function EskalasiMock() {
         <LogoMark className="size-8 rounded-lg" title="" />
         <div className="min-w-0 flex-1">
           <p className="flex items-center justify-between text-[11px] text-muted-foreground">
-            <span className="font-semibold text-foreground">Sisa-Saji</span>
+            <span className="font-semibold text-foreground">Larisin</span>
             <span>sekarang</span>
           </p>
           <p className="text-[12px] leading-snug font-semibold">Diskon Kilat di {ESCALATION_MENU.warung}</p>

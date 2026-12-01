@@ -1,4 +1,4 @@
-# Stops the Sisa-Saji demo of THIS repository (called by stop-demo.cmd).
+# Stops the Larisin demo of THIS repository (called by stop-demo.cmd).
 #
 # 1. PID files (preferred): `npm run demo` writes node_modules/.cache/sisa-saji/demo-<port>.json
 #    with its own PID and the PIDs of its children (db, web, worker). Exactly those
@@ -92,7 +92,7 @@ if ($targets.Count -eq 0 -and $Port -eq 0) {
 }
 
 if ($targets.Count -eq 0) {
-  Write-Host "[stop-demo] Tidak ada proses demo Sisa-Saji yang berjalan dari $repo"
+  Write-Host "[stop-demo] Tidak ada proses demo Larisin yang berjalan dari $repo"
   exit 0
 }
 
