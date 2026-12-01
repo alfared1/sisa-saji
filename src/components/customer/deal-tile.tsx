@@ -3,7 +3,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { CheckIcon, PlusIcon } from "lucide-react";
-import { LaukSummary } from "@/components/common/lauk-summary";
 import { Money } from "@/components/common/money";
 import { LOW_STOCK_THRESHOLD } from "@/components/common/stock-badge";
 import { formatClockId } from "@/lib/time";
@@ -91,11 +90,6 @@ export function DealTile({
           </p>
           <h3 className="line-clamp-2 text-[13px] leading-snug font-bold">{batch.menu_name}</h3>
           <p className="line-clamp-1 text-[11px] text-muted-foreground">{batch.merchant_name}</p>
-          {batch.contents.length || batch.lauk_options.length ? (
-            <LaukSummary batch={batch} lines={1} className="text-[11px]" />
-          ) : (
-            batch.description && <p className="line-clamp-1 text-[11px] text-muted-foreground">{batch.description}</p>
-          )}
           <p className="truncate text-[11px] text-muted-foreground">
             Ambil sebelum <time dateTime={batch.pickup_end_time}>{formatClockId(batch.pickup_end_time)} WIB</time>
           </p>
