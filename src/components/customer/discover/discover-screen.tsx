@@ -350,7 +350,7 @@ export function DiscoverScreen() {
 
   return (
     <div className="lg:grid lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start lg:gap-6 lg:pb-10">
-      <ShellHeader className="border-b-0 bg-transparent px-0 pb-0 backdrop-blur-none lg:sticky lg:top-20 lg:z-10 lg:mt-4 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:overscroll-contain lg:[scrollbar-width:thin] lg:rounded-3xl lg:border-b lg:bg-card lg:px-4 lg:shadow-soft lg:ring-1 lg:ring-border lg:[&>div]:py-5">
+      <ShellHeader className="static top-auto z-auto border-b-0 bg-transparent px-0 pb-0 backdrop-blur-none lg:sticky lg:top-20 lg:z-10 lg:mt-4 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:overscroll-contain lg:[scrollbar-width:thin] lg:rounded-3xl lg:border-b lg:bg-card lg:px-4 lg:shadow-soft lg:ring-1 lg:ring-border lg:[&>div]:py-5">
         {/* Mobile green hero header */}
         <div className="-mx-4 bg-deep px-4 pt-3 pb-8 text-on-deep rounded-b-3xl lg:hidden">
           <div className="flex items-center justify-between gap-2">
