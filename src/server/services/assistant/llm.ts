@@ -130,7 +130,7 @@ async function callGemini(
   });
   if (!res.ok) {
     const errText = await res.text().catch(() => "");
-    console.warn(`[assistant] gemini HTTP ${res.status}: ${errText.slice(0, 200)}`);
+    console.warn(`[assistant] gemini (${cfg.model}) HTTP ${res.status}: ${errText.slice(0, 200)}`);
     return null;
   }
   const json = (await res.json()) as {

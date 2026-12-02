@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { getAssistantLlmConfig } from "@/lib/env";
 import { extractMaxDistanceM, extractMaxPriceIdr, parseAssistantIntent } from "@/server/services/assistant/intent";
 
 describe("assistant intent & entity extraction", () => {
@@ -44,5 +45,27 @@ describe("assistant intent & entity extraction", () => {
     expect(parseAssistantIntent("ringkasan omzet hari ini", "merchant").intent).toBe("DASHBOARD_STATUS");
     expect(parseAssistantIntent("menu kemarin yang bisa dipasang lagi", "merchant").intent).toBe("REPEAT_YESTERDAY");
     expect(parseAssistantIntent("cek saldo dan ulasan pembeli", "merchant").intent).toBe("WALLET_REVIEWS");
+  });
+
+  it("normalizes AI_MODEL and falls back safely if a prefix or key is pasted into AI_MODEL", () => {
+    const prevKey = process.env.GEMINI_API_KEY;
+    const prevModel = process.env.AI_MODEL;
+    try {
+      process.env.GEMINI_API_KEY = "AQ.test-key";
+      process.env.AI_MODEL = "models/gemini-3.5-flash-lite";
+      expect(getAssistantLlmConfig()).toEqual({
+        provider: "gemini",
+        apiKey: "AQ.test-key",
+        model: "gemini-3.5-flash-lite",
+      });
+
+      process.env.AI_MODEL = "AQ.fake-key-for-unit-test";
+      expect(getAssistantLlmConfig()?.model).toBe("gemini-3.5-flash-lite");
+    } finally {
+      if (prevKey === undefined) delete process.env.GEMINI_API_KEY;
+      else process.env.GEMINI_API_KEY = prevKey;
+      if (prevModel === undefined) delete process.env.AI_MODEL;
+      else process.env.AI_MODEL = prevModel;
+    }
   });
 });

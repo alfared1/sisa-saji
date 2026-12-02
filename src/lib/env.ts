@@ -245,6 +245,20 @@ export type AssistantLlmConfig =
   | { provider: "gemini"; apiKey: string; model: string }
   | { provider: "openai"; apiKey: string; model: string };
 
+const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
+const DEFAULT_OPENAI_MODEL = "gpt-4o-mini";
+
+/** Normalizes AI_MODEL and guards against accidental key/prefix pastes (e.g. "models/..." or "AQ...."). */
+function resolveAssistantModel(provider: "gemini" | "openai"): string {
+  const fallback = provider === "gemini" ? DEFAULT_GEMINI_MODEL : DEFAULT_OPENAI_MODEL;
+  const candidate = rawUnquoted("AI_MODEL")?.replace(/^models\//i, "").trim();
+  if (!candidate) return fallback;
+  if (/^(AQ\.|AIza|sk-)/i.test(candidate) || !/^[a-z0-9][a-z0-9._-]{1,80}$/i.test(candidate)) {
+    return fallback;
+  }
+  return candidate;
+}
+
 /**
  * Optional external LLM credentials for the Larisin Virtual Assistant.
  * When unset, the assistant runs locally on PostgreSQL/PostGIS + LightGBM data.
@@ -252,11 +266,11 @@ export type AssistantLlmConfig =
 export function getAssistantLlmConfig(): AssistantLlmConfig | null {
   const geminiKey = rawUnquoted("GEMINI_API_KEY");
   if (geminiKey) {
-    return { provider: "gemini", apiKey: geminiKey, model: rawUnquoted("AI_MODEL") ?? "gemini-3.5-flash-lite" };
+    return { provider: "gemini", apiKey: geminiKey, model: resolveAssistantModel("gemini") };
   }
   const openaiKey = rawUnquoted("OPENAI_API_KEY");
   if (openaiKey) {
-    return { provider: "openai", apiKey: openaiKey, model: rawUnquoted("AI_MODEL") ?? "gpt-4o-mini" };
+    return { provider: "openai", apiKey: openaiKey, model: resolveAssistantModel("openai") };
   }
   return null;
 }
