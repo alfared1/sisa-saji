@@ -240,3 +240,23 @@ export function isDemoMode(): boolean {
 export function isDemoData(): boolean {
   return isDemoMode() || getPaymentProvider() === "simulator";
 }
+
+export type AssistantLlmConfig =
+  | { provider: "gemini"; apiKey: string; model: string }
+  | { provider: "openai"; apiKey: string; model: string };
+
+/**
+ * Optional external LLM credentials for the Larisin Virtual Assistant.
+ * When unset, the assistant runs locally on PostgreSQL/PostGIS + LightGBM data.
+ */
+export function getAssistantLlmConfig(): AssistantLlmConfig | null {
+  const geminiKey = rawUnquoted("GEMINI_API_KEY");
+  if (geminiKey) {
+    return { provider: "gemini", apiKey: geminiKey, model: rawUnquoted("AI_MODEL") ?? "gemini-2.5-flash" };
+  }
+  const openaiKey = rawUnquoted("OPENAI_API_KEY");
+  if (openaiKey) {
+    return { provider: "openai", apiKey: openaiKey, model: rawUnquoted("AI_MODEL") ?? "gpt-4o-mini" };
+  }
+  return null;
+}

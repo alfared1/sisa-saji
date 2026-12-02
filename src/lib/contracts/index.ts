@@ -1496,3 +1496,95 @@ export type RepeatCandidate = {
  */
 export type RepeatPreviewResponse = { candidates: RepeatCandidate[] };
 export type RepeatPublishResponse = { published: number; skipped: { menu_name: string; reason: string }[] };
+
+/* ================================================================== */
+/* Virtual Assistant Chatbot                                           */
+/* ================================================================== */
+
+export const ASSISTANT_MESSAGE_MAX_LENGTH = 500;
+export const ASSISTANT_HISTORY_MAX_TURNS = 10;
+
+export const AssistantMode = z.enum(["customer", "merchant"]);
+export type AssistantMode = z.infer<typeof AssistantMode>;
+
+export const AssistantHistoryTurn = z.object({
+  role: z.enum(["user", "assistant"]),
+  content: z.string().trim().min(1).max(2000),
+});
+export type AssistantHistoryTurn = z.infer<typeof AssistantHistoryTurn>;
+
+/** POST /api/v1/assistant/chat — public for customer mode, merchant/cashier auth for merchant mode. */
+export const AssistantRequestBody = z.object({
+  message: z
+    .string()
+    .trim()
+    .min(1, "Tulis pertanyaan dulu")
+    .max(ASSISTANT_MESSAGE_MAX_LENGTH, `Maksimal ${ASSISTANT_MESSAGE_MAX_LENGTH} karakter`),
+  mode: AssistantMode.default("customer"),
+  history: z.array(AssistantHistoryTurn).max(ASSISTANT_HISTORY_MAX_TURNS).default([]),
+  context: z
+    .object({
+      lat: lat.optional(),
+      lng: lng.optional(),
+      radius_m: z.coerce.number().int().min(500).max(50_000).optional(),
+      location_label: z.string().trim().max(120).optional(),
+      pathname: z.string().trim().max(200).optional(),
+    })
+    .optional(),
+});
+export type AssistantRequestBody = z.input<typeof AssistantRequestBody>;
+
+export type AssistantEngine = "gemini" | "openai" | "local-rag";
+
+export type AssistantActionCard =
+  | {
+      kind: "batch";
+      title: string;
+      subtitle: string;
+      price_idr: number;
+      original_price_idr: number;
+      discount_pct: number;
+      distance_m: number | null;
+      available_stock: number;
+      href: string;
+    }
+  | {
+      kind: "order";
+      title: string;
+      subtitle: string;
+      status: OrderStatus;
+      pickup_code?: string;
+      href: string;
+    }
+  | {
+      kind: "prediction";
+      title: string;
+      subtitle: string;
+      portions: number;
+      sellout_pct: number;
+      model_version: string;
+      href: string;
+    }
+  | {
+      kind: "quote";
+      title: string;
+      subtitle: string;
+      recommended_price_idr: number;
+      discount_pct: number;
+      sellout_pct: number;
+      href: string;
+    }
+  | {
+      kind: "link";
+      title: string;
+      subtitle: string;
+      href: string;
+    };
+
+export type AssistantResponse = {
+  reply: string;
+  engine: AssistantEngine;
+  model_label: string;
+  cards: AssistantActionCard[];
+  suggestions: string[];
+};

@@ -42,6 +42,7 @@ import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { HomeIcon, LeafIcon, MapIcon, ReceiptTextIcon, UserRoundIcon, type LucideIcon } from "lucide-react";
+import { AssistantFloatingButton } from "@/components/common/assistant-widget";
 import { FloatingCartBar } from "@/components/common/floating-cart-bar";
 import { ActiveOrderBar, useActiveOrder } from "./active-order-bar";
 import { DesktopTopNav } from "./desktop-top-nav";
@@ -111,6 +112,7 @@ function DesktopChrome({ previewPathname }: { previewPathname?: string }) {
   const routerPathname = usePathname();
   const pathname = previewPathname ?? routerPathname ?? "/";
   const { order: activeOrder } = useActiveOrder(isCustomerTabRoot(pathname) && !pathname.startsWith("/orders"));
+  const showAssistant = !previewPathname && pathname !== "/checkout" && !pathname.startsWith("/checkout/");
   return (
     <>
       <DesktopTopNav pathname={pathname} tabs={CUSTOMER_TABS} />
@@ -118,6 +120,13 @@ function DesktopChrome({ previewPathname }: { previewPathname?: string }) {
         <div className="hidden lg:block">
           <ActiveOrderBar order={activeOrder} className="px-[max(1rem,calc((100vw-1280px)/2+1rem))]" />
         </div>
+      )}
+      {showAssistant && (
+        <AssistantFloatingButton
+          mode="customer"
+          pathname={pathname}
+          className="fixed right-6 bottom-6 z-40 hidden lg:inline-flex"
+        />
       )}
     </>
   );
@@ -133,6 +142,17 @@ function CustomerChrome({ previewPathname }: { previewPathname?: string }) {
   const showCart = hydrated && cartCount > 0 && showsCartBar(pathname);
   // The order list itself shows every running order, so the bar stays off there.
   const { order: activeOrder } = useActiveOrder(showNav && !pathname.startsWith("/orders"));
+  const showAssistant = !previewPathname && pathname !== "/checkout" && !pathname.startsWith("/checkout/");
+  const mobileAssistantBottom =
+    showNav && showCart && activeOrder
+      ? "bottom-[calc(13.75rem+env(safe-area-inset-bottom))]"
+      : showNav && (showCart || activeOrder)
+        ? "bottom-[calc(9.25rem+env(safe-area-inset-bottom))]"
+        : showNav
+          ? "bottom-[calc(5rem+env(safe-area-inset-bottom))]"
+          : showCart
+            ? "bottom-[calc(5.75rem+env(safe-area-inset-bottom))]"
+            : "bottom-[calc(1rem+env(safe-area-inset-bottom))]";
 
   return (
     <>
@@ -142,6 +162,12 @@ function CustomerChrome({ previewPathname }: { previewPathname?: string }) {
         {activeOrder && <div className="h-15" />}
       </div>
       <div aria-hidden className="hidden h-16 shrink-0 lg:block" />
+
+      {showAssistant && (
+        <div className={cn("pointer-events-none fixed inset-x-0 z-30 mx-auto flex w-full max-w-md justify-end px-3 lg:hidden", mobileAssistantBottom)}>
+          <AssistantFloatingButton mode="customer" pathname={pathname} className="pointer-events-auto h-10 px-3.5 text-xs" />
+        </div>
+      )}
 
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-md lg:hidden">
         {showCart && (

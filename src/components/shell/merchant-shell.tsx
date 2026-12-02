@@ -23,11 +23,13 @@ import {
   ScanLineIcon,
   SettingsIcon,
   ShoppingBagIcon,
+  SparklesIcon,
   StoreIcon,
   UtensilsCrossedIcon,
   WalletIcon,
   type LucideIcon,
 } from "lucide-react";
+import { AssistantSheet } from "@/components/common/assistant-widget";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { Logo } from "@/components/common/logo";
 import { ThemeToggle } from "@/components/common/theme-switcher";
@@ -220,6 +222,7 @@ export function MerchantShell({
 }) {
   const routerPathname = usePathname();
   const pathname = previewPathname ?? routerPathname ?? "";
+  const [assistantOpen, setAssistantOpen] = useState(false);
   const active = activeMerchantHref(pathname);
   // While the session loads we already ask for the warung (it is the common case).
   // Only once /auth/me confirms a warung (no 401/403 while the guard decides).
@@ -314,6 +317,18 @@ export function MerchantShell({
               })}
             </div>
           )}
+          {!previewPathname && (
+            <div className="mt-3 border-t border-sidebar-border pt-3">
+              <button
+                type="button"
+                onClick={() => setAssistantOpen(true)}
+                className="flex h-11 w-full items-center gap-3 rounded-xl bg-brand-soft px-3 text-sm font-semibold text-primary outline-none transition-colors hover:bg-primary/15 focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <SparklesIcon className="size-5 shrink-0" aria-hidden />
+                <span>Tanya Asisten AI</span>
+              </button>
+            </div>
+          )}
         </nav>
         <div className="border-t border-sidebar-border p-3">
           {user ? (
@@ -361,6 +376,17 @@ export function MerchantShell({
             ) : (
               me.isLoading && <span className="h-6 w-20 animate-pulse rounded-full bg-on-deep/15" aria-hidden />
             ))}
+          {!previewPathname && (
+            <button
+              type="button"
+              onClick={() => setAssistantOpen(true)}
+              aria-label="Buka Asisten AI Larisin"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-leaf/16 px-2.5 text-xs font-semibold text-leaf outline-none hover:bg-white/15 focus-visible:ring-3 focus-visible:ring-leaf"
+            >
+              <SparklesIcon className="size-3.5" aria-hidden />
+              <span>AI</span>
+            </button>
+          )}
           <ThemeToggle className="size-10 text-on-deep/85 hover:bg-white/10 hover:text-on-deep aria-expanded:bg-white/10 aria-expanded:text-on-deep dark:hover:bg-white/10" />
           {user ? (
             <AccountMenu user={user}>
@@ -428,6 +454,9 @@ export function MerchantShell({
           })}
         </ul>
       </nav>
+      {!previewPathname && (
+        <AssistantSheet mode="merchant" open={assistantOpen} onOpenChange={setAssistantOpen} pathname={pathname} />
+      )}
     </div>
   );
 }
