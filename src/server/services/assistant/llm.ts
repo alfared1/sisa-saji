@@ -128,7 +128,11 @@ async function callGemini(
       generationConfig: { temperature: 0.3, maxOutputTokens: 450 },
     }),
   });
-  if (!res.ok) return null;
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    console.warn(`[assistant] gemini HTTP ${res.status}: ${errText.slice(0, 200)}`);
+    return null;
+  }
   const json = (await res.json()) as {
     candidates?: { content?: { parts?: { text?: string }[] } }[];
   };
@@ -161,7 +165,11 @@ async function callOpenAi(
       max_tokens: 450,
     }),
   });
-  if (!res.ok) return null;
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    console.warn(`[assistant] openai HTTP ${res.status}: ${errText.slice(0, 200)}`);
+    return null;
+  }
   const json = (await res.json()) as {
     choices?: { message?: { content?: string | null } }[];
   };

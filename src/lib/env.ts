@@ -252,7 +252,7 @@ export type AssistantLlmConfig =
 export function getAssistantLlmConfig(): AssistantLlmConfig | null {
   const geminiKey = rawUnquoted("GEMINI_API_KEY");
   if (geminiKey) {
-    return { provider: "gemini", apiKey: geminiKey, model: rawUnquoted("AI_MODEL") ?? "gemini-2.5-flash" };
+    return { provider: "gemini", apiKey: geminiKey, model: rawUnquoted("AI_MODEL") ?? "gemini-3.5-flash-lite" };
   }
   const openaiKey = rawUnquoted("OPENAI_API_KEY");
   if (openaiKey) {

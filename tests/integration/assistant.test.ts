@@ -10,15 +10,25 @@ import { reseed, testDb } from "../helpers/db";
 const { db, close } = testDb();
 let buyer: SessionUser;
 let merchantUser: SessionUser;
+const prevEnv = {
+  GEMINI_API_KEY: process.env.GEMINI_API_KEY,
+  OPENAI_API_KEY: process.env.OPENAI_API_KEY,
+};
 
 beforeAll(async () => {
+  delete process.env.GEMINI_API_KEY;
+  delete process.env.OPENAI_API_KEY;
   await reseed(db);
   const [bRow] = await db.select({ id: users.id }).from(users).where(eq(users.email, "demo.pembeli@sisasaji.test")).limit(1);
   const [mRow] = await db.select({ id: users.id }).from(users).where(eq(users.email, "demo.mitra@sisasaji.test")).limit(1);
   buyer = (await sessionUserView(db, bRow.id))!;
   merchantUser = (await sessionUserView(db, mRow.id))!;
 });
-afterAll(close);
+afterAll(async () => {
+  if (prevEnv.GEMINI_API_KEY !== undefined) process.env.GEMINI_API_KEY = prevEnv.GEMINI_API_KEY;
+  if (prevEnv.OPENAI_API_KEY !== undefined) process.env.OPENAI_API_KEY = prevEnv.OPENAI_API_KEY;
+  await close();
+});
 
 describe("Larisin Virtual Assistant (DB + prediction grounding)", () => {
   it("finds cheap nearby surplus batches for a guest customer using PostGIS", async () => {
