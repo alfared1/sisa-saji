@@ -82,7 +82,7 @@ export function MerchantCard({
               // Static icon, not the tooltip badge: the preview sheet focuses its first control on open.
               <BadgeCheckIcon
                 className="size-4 shrink-0 text-brand-strong"
-                aria-label="Mitra Terverifikasi"
+                aria-label="Penjual Terverifikasi"
                 role="img"
               />
             ) : (

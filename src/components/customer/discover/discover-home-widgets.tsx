@@ -37,7 +37,7 @@ const PROMO_SLIDES = [
     id: "hemat",
     tag: "Makan Malam Hemat",
     title: "Porsi normal mulai Rp 10.000",
-    subtitle: "Menu & lauk jelas dari warung sekitar, ambil sendiri sebelum tutup.",
+    subtitle: "Menu & lauk jelas dari warung sekitar, ambil sendiri atau diantar sebelum tutup.",
     cta: "Lihat menu",
     href: "#sec-ceban",
   },

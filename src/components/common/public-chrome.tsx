@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 
 const NAV = [
   { href: "/welcome#cara-kerja", label: "Cara kerja", wideOnly: true },
-  { href: "/welcome#untuk-warung", label: "Untuk mitra", wideOnly: true },
+  { href: "/welcome#untuk-warung", label: "Untuk penjual", wideOnly: true },
   { href: "/tentang", label: "Tentang", wideOnly: false },
   { href: "/uji-coba", label: "Uji coba", wideOnly: true },
 ] as const;
@@ -67,7 +67,7 @@ export function PublicHeader({ className }: { className?: string }) {
 const FOOTER_LINKS = [
   { href: "/tentang", label: "Tentang" },
   { href: "/uji-coba", label: "Warung uji coba" },
-  { href: "/auth/login?role=MERCHANT", label: "Daftar jadi mitra" },
+  { href: "/auth/login?role=MERCHANT", label: "Daftar jadi penjual" },
   { href: "/auth/login", label: "Masuk" },
 ] as const;
 

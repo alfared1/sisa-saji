@@ -67,7 +67,7 @@ export function ImpactStats() {
             <StatTile value={fmt(s.total_food_saved_grams / 1000, 1)} unit="kg" label="pangan diselamatkan" />
             <StatTile value={fmt(s.total_co2_avoided_grams / 1000, 1)} unit="kg" label="emisi CO₂e dicegah" />
             <StatTile value={fmt(s.total_orders_completed)} label="pesanan diambil" />
-            <StatTile value={fmt(s.active_merchants)} label="mitra buka" />
+            <StatTile value={fmt(s.active_merchants)} label="penjual buka" />
           </div>
           <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
             {s.is_demo_data
@@ -163,7 +163,7 @@ const STEPS = [
   },
   {
     title: "Tunjukkan tiket saat mengambil pesanan",
-    body: "Tunjukkan QR atau kode tiket sebelum mitra tutup. Tiket tersimpan di HP, bisa dibuka tanpa sinyal.",
+    body: "Tunjukkan QR atau kode tiket sebelum penjual tutup. Tiket tersimpan di HP, bisa dibuka tanpa sinyal.",
     preview: <TicketPreview />,
   },
 ] as const;
@@ -277,7 +277,7 @@ function ForWarung() {
             href="/auth/login?role=MERCHANT"
             className="mt-6 inline-flex h-12 items-center rounded-xl bg-primary px-6 font-semibold text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50"
           >
-            Daftar jadi mitra
+            Daftar jadi penjual
           </Link>
         </div>
         <PublishPreview />
@@ -329,7 +329,7 @@ export function WelcomeView() {
           <h1 className="text-[2.2rem] leading-[1.08] font-bold text-balance sm:text-5xl lg:text-6xl">
             Temukan porsi enak di sekitarmu dengan harga lebih hemat.
           </h1>
-          <p className="mt-4 text-lg text-muted-foreground">Pilih porsi berlebih dari restoran, kafe, toko roti, atau warung. Pesan di Larisin, lalu ambil di lokasi mitra.</p>
+          <p className="mt-4 text-lg text-muted-foreground">Pilih porsi berlebih dari restoran, kafe, toko roti, atau warung. Pesan di Larisin, lalu ambil di lokasi atau pesan antar.</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
               href="/discover"
@@ -341,7 +341,7 @@ export function WelcomeView() {
               href="/auth/login?role=MERCHANT"
               className="inline-flex h-12 items-center rounded-xl border border-input bg-card px-6 font-semibold outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
             >
-              Daftar jadi mitra
+              Daftar jadi penjual
             </Link>
           </div>
           <p className="mt-4 text-sm text-muted-foreground">Tamu boleh melihat menu. Masuk hanya perlu saat mengunci porsi.</p>
