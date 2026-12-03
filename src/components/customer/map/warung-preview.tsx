@@ -80,6 +80,7 @@ export function IdleWarungPreview({ warung }: { warung: WarungMapPin }) {
       <FoodThumb
         category={warung.category}
         alt=""
+        sampleLabel={warung.merchant_name}
         className="size-20 shrink-0 rounded-2xl grayscale"
       />
       <div className="min-w-0 flex-1">

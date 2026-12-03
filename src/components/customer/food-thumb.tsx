@@ -3,39 +3,25 @@
 import { useState } from "react";
 import type { BatchPhotoMeta, MenuCategory } from "@/lib/contracts";
 import { cn } from "@/lib/utils";
+import { resolveSampleFoodPhoto } from "./food-samples";
 
 /**
- * Stand-in when a menu or warung has no photo yet: a real photo of a typical dish in
- * the category, blurred so it reads as "a photo goes here" and never as this menu's
- * photo. Sources and licences: public/food-placeholders/CREDITS.md.
- * (MYSTERY_BAG is only kept so the Record covers the enum; it is never shown.)
- */
-const PLACEHOLDERS: Record<MenuCategory, string> = {
-  MAKANAN_BERAT: "/food-placeholders/makanan-berat.jpg",
-  MAKANAN_RINGAN: "/food-placeholders/makanan-ringan.jpg",
-  MAKANAN_VEGAN: "/food-placeholders/makanan-vegan.jpg",
-  MINUMAN: "/food-placeholders/minuman.jpg",
-  ROTI_PASTRY: "/food-placeholders/roti-pastry.jpg",
-  BAHAN_MAKANAN: "/food-placeholders/bahan-makanan.jpg",
-  MYSTERY_BAG: "/food-placeholders/paket-kejutan.jpg",
-};
-
-/**
- * Tonight's batch photo, else the menu photo, else a blurred category photo.
- * `noPhotoLabel` says "Belum ada foto" in words on larger thumbs. A photo that fails to load
- * (a demo photo past its hour, a batch that just ended, a changed session) falls back to the
- * next source instead of a broken image.
+ * Tonight's batch photo, else the menu photo, else a crisp menu-matched sample photo
+ * from public/food-samples/. A photo that fails to load (a demo photo past its hour,
+ * a batch that just ended, a changed session) falls back to the next source instead of a
+ * broken image.
  *
  * A PhotoBadge must only show while the batch photo itself is on screen: pass the overlay
  * badge as `photoOverlay` (rendered only then), and use `onPhotoError` to hide a badge
- * rendered elsewhere (the "line" variant). Never badge `imageUrl` or the placeholder.
+ * rendered elsewhere (the "line" variant). Never badge `imageUrl` or sample photos.
  */
 export function FoodThumb({
   category,
   imageUrl,
   photo,
   alt,
-  noPhotoLabel = false,
+  sampleLabel,
+  noPhotoLabel: _noPhotoLabel = false,
   photoOverlay,
   onPhotoError,
   className,
@@ -45,15 +31,20 @@ export function FoodThumb({
   imageUrl?: string | null;
   photo?: BatchPhotoMeta | null;
   alt: string;
+  /** Optional hint (menu or warung name) when `alt` is intentionally empty for screen readers. */
+  sampleLabel?: string;
+  /** Retained for caller compatibility; sample dishes render crisp without an overlay. */
   noPhotoLabel?: boolean;
   photoOverlay?: React.ReactNode;
   onPhotoError?: () => void;
   className?: string;
   children?: React.ReactNode;
 }) {
+  void _noPhotoLabel;
   const [failed, setFailed] = useState<readonly string[]>([]);
   const src = [photo?.url, imageUrl].find((u): u is string => Boolean(u) && !failed.includes(u as string));
   const showingPhoto = Boolean(photo) && src === photo?.url;
+  const sampleSrc = resolveSampleFoodPhoto(sampleLabel || alt, category);
 
   return (
     <div className={cn("relative isolate overflow-hidden bg-food", className)}>
@@ -74,26 +65,15 @@ export function FoodThumb({
           className="absolute inset-0 size-full object-cover"
         />
       ) : (
-        <div role={alt ? "img" : undefined} aria-label={alt || undefined} className="absolute inset-0">
-          {/* scale-110 pushes the blur's soft edge outside the clipped box. Small unlabelled
-              thumbs blur less, or a 48 px tile turns into a brown smudge. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={PLACEHOLDERS[category]}
-            alt=""
-            aria-hidden
-            loading="lazy"
-            decoding="async"
-            className={cn("absolute inset-0 size-full scale-110 object-cover", noPhotoLabel ? "blur-[6px]" : "blur-[3px]")}
-          />
-          {noPhotoLabel && (
-            <span className="absolute inset-0 flex items-center justify-center">
-              <span className="rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-semibold text-white">
-                Belum ada foto
-              </span>
-            </span>
-          )}
-        </div>
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={sampleSrc}
+          alt={alt}
+          aria-hidden={alt ? undefined : true}
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 size-full object-cover"
+        />
       )}
       {showingPhoto && photoOverlay}
       {children}

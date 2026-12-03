@@ -71,6 +71,7 @@ export function MerchantCard({
         category={merchant.category}
         imageUrl={merchant.logo_url}
         alt=""
+        sampleLabel={menuPreview || merchant.name}
         className={cn("shrink-0 rounded-2xl", variant === "sheet" ? "size-20" : "size-[4.5rem]", soldOut && "grayscale")}
       />
 

@@ -1541,6 +1541,7 @@ export type AssistantActionCard =
       kind: "batch";
       title: string;
       subtitle: string;
+      category?: MenuCategory;
       price_idr: number;
       original_price_idr: number;
       discount_pct: number;

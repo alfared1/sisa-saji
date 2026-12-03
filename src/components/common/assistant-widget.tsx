@@ -23,6 +23,7 @@ import {
   ResponsiveSheetHeader,
   ResponsiveSheetTitle,
 } from "@/components/common/responsive-sheet";
+import { FoodThumb } from "@/components/customer/food-thumb";
 import { formatDistance } from "@/components/customer/lib/format";
 import { Button } from "@/components/ui/button";
 import { ApiClientError, api } from "@/lib/api/client";
@@ -81,8 +82,14 @@ function ActionCardItem({ card, onNavigate }: { card: AssistantActionCard; onNav
       <Link
         href={card.href}
         onClick={onNavigate}
-        className="flex items-center justify-between gap-3 rounded-2xl bg-card p-3 ring-1 ring-border transition-colors hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="flex items-center justify-between gap-3 rounded-2xl bg-card p-2.5 ring-1 ring-border transition-colors hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50"
       >
+        <FoodThumb
+          category={card.category ?? "MAKANAN_BERAT"}
+          alt=""
+          sampleLabel={card.title}
+          className="size-12 shrink-0 rounded-xl"
+        />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
             <p className="truncate text-sm font-bold text-foreground">{card.title}</p>

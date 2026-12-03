@@ -40,6 +40,7 @@ function batchCard(b: BatchCard): AssistantActionCard {
     kind: "batch",
     title: b.menu_name,
     subtitle: parts.join(" · "),
+    category: b.category,
     price_idr: b.selling_price_idr,
     original_price_idr: b.original_price_idr,
     discount_pct: b.discount_pct,
