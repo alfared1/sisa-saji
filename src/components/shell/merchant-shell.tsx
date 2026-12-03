@@ -19,6 +19,7 @@ import {
   LogOutIcon,
   MenuIcon,
   MegaphoneIcon,
+  MessagesSquareIcon,
   MessageSquareTextIcon,
   ScanLineIcon,
   SettingsIcon,
@@ -64,6 +65,7 @@ export const MERCHANT_NAV: readonly MerchantNavItem[] = [
 export const MERCHANT_MORE_NAV: readonly MerchantNavItem[] = [
   { href: "/merchant/saldo", label: "Saldo", icon: WalletIcon },
   { href: "/merchant/ulasan", label: "Ulasan", icon: MessageSquareTextIcon },
+  { href: "/merchant/forum", label: "Forum", icon: MessagesSquareIcon },
   { href: "/merchant/settings", label: "Pengaturan", icon: SettingsIcon },
 ];
 

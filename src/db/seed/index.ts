@@ -127,6 +127,9 @@ type ItemRow = typeof s.orderItems.$inferInsert;
 type LogRow = typeof s.discountAdjustmentLogs.$inferInsert;
 type ReviewRow = typeof s.reviews.$inferInsert;
 type PredictionRow = typeof s.merchantSurplusPredictions.$inferInsert;
+type ForumPostRow = typeof s.forumPosts.$inferInsert & { id: string };
+type ForumReplyRow = typeof s.forumReplies.$inferInsert;
+type ForumLikeRow = typeof s.forumPostLikes.$inferInsert;
 
 const rows = {
   users: [] as UserRow[],
@@ -140,6 +143,9 @@ const rows = {
   subscriptions: [] as (typeof s.customerMerchantSubscriptions.$inferInsert)[],
   predictions: [] as PredictionRow[],
   presence: [] as (typeof s.customerPresence.$inferInsert)[],
+  forumPosts: [] as ForumPostRow[],
+  forumReplies: [] as ForumReplyRow[],
+  forumLikes: [] as ForumLikeRow[],
 };
 
 function resetState(seed: number) {
@@ -825,6 +831,131 @@ function buildAll(now: Date, secret: string) {
       });
     });
   }
+
+  // --- Community forum seed discussions -------------------------------
+  const m0 = rows.merchants[0];
+  const m1 = rows.merchants[1] ?? rows.merchants[0];
+  const m2 = rows.merchants[2] ?? rows.merchants[0];
+  const cust1 = customers[1] ?? demoCustomer;
+  const cust2 = customers[2] ?? demoCustomer;
+  const cust3 = customers[3] ?? demoCustomer;
+
+  const post1Id = randomUUID();
+  const post2Id = randomUUID();
+  const post3Id = randomUUID();
+  const post4Id = randomUUID();
+
+  rows.forumPosts.push(
+    {
+      id: post1Id,
+      authorUserId: m0.ownerUserId,
+      authorMerchantId: m0.id,
+      topic: "PROMO_WARUNG",
+      title: `Malam ini ${m0.merchantName} buka stok hemat mulai 19.30 WIB`,
+      body: "Halo teman-teman sekitar! Lauk rendang, ayam bakar, dan tumis buncis masih hangat dan porsinya penuh. Boleh bawa wadah makan sendiri biar makin ramah lingkungan ya.",
+      likesCount: 3,
+      repliesCount: 2,
+      createdAt: addMin(now, -210),
+      updatedAt: addMin(now, -45),
+    },
+    {
+      id: post2Id,
+      authorUserId: demoCustomer,
+      authorMerchantId: null,
+      topic: "REKOMENDASI",
+      title: "Rekomendasi warung yang porsinya mengenyangkan di bawah Rp 15.000?",
+      body: "Lagi cari makan malam yang porsinya pas buat anak kos dan deket area kampus. Ada saran warung favorit yang sering buka diskon malam?",
+      likesCount: 2,
+      repliesCount: 2,
+      createdAt: addMin(now, -160),
+      updatedAt: addMin(now, -30),
+    },
+    {
+      id: post3Id,
+      authorUserId: cust1,
+      authorMerchantId: null,
+      topic: "TIPS_HEMAT",
+      title: "Tips ambil pesanan lebih cepat tanpa antre pas jam tutup",
+      body: "Kalau sudah bayar di aplikasi, tunjukkan kode QR atau 6 digit kode ambil langsung ke kasir. Biasanya di bawah 1 menit langsung beres dan makanan langsung diterima.",
+      likesCount: 1,
+      repliesCount: 1,
+      createdAt: addMin(now, -95),
+      updatedAt: addMin(now, -20),
+    },
+    {
+      id: post4Id,
+      authorUserId: m1.ownerUserId,
+      authorMerchantId: m1.id,
+      topic: "UMUM",
+      title: "Saran jam buka promo paling pas buat mahasiswa?",
+      body: `Kami dari ${m1.merchantName} ingin dengar masukan pembeli: lebih nyaman stok hemat dibuka jam 19.30 atau jam 20.30 WIB?`,
+      likesCount: 1,
+      repliesCount: 1,
+      createdAt: addMin(now, -40),
+      updatedAt: addMin(now, -10),
+    },
+  );
+
+  rows.forumReplies.push(
+    {
+      id: randomUUID(),
+      postId: post1Id,
+      authorUserId: cust1,
+      authorMerchantId: null,
+      body: "Siap merapat jam 8 malam Bu, kemarin ambil rendangnya masih empuk banget.",
+      createdAt: addMin(now, -120),
+    },
+    {
+      id: randomUUID(),
+      postId: post1Id,
+      authorUserId: m0.ownerUserId,
+      authorMerchantId: m0.id,
+      body: "Ditunggu ya! Jangan lupa kunci pesanannya dulu di aplikasi sebelum jalan ke warung.",
+      createdAt: addMin(now, -45),
+    },
+    {
+      id: randomUUID(),
+      postId: post2Id,
+      authorUserId: m2.ownerUserId,
+      authorMerchantId: m2.id,
+      body: `Boleh coba mampir ke ${m2.merchantName} kalau lagi lewat! Menu malam kami mulai Rp 10.000 dengan porsi lengkap.`,
+      createdAt: addMin(now, -90),
+    },
+    {
+      id: randomUUID(),
+      postId: post2Id,
+      authorUserId: cust2,
+      authorMerchantId: null,
+      body: `Setuju, plus coba nyalakan langganan notifikasi di ${m0.merchantName} biar langsung dapat info pas stok baru live.`,
+      createdAt: addMin(now, -30),
+    },
+    {
+      id: randomUUID(),
+      postId: post3Id,
+      authorUserId: m1.ownerUserId,
+      authorMerchantId: m1.id,
+      body: "Benar banget, kasir kami juga lebih cepat prosesnya kalau pembeli sudah siapin QR sebelum sampai meja kasir.",
+      createdAt: addMin(now, -20),
+    },
+    {
+      id: randomUUID(),
+      postId: post4Id,
+      authorUserId: cust3,
+      authorMerchantId: null,
+      body: "Jam 20.00 pas banget sih habis magrib/isya dan jam pulang kuliah malam.",
+      createdAt: addMin(now, -10),
+    },
+  );
+
+  rows.forumLikes.push(
+    { postId: post1Id, userId: demoCustomer, createdAt: addMin(now, -150) },
+    { postId: post1Id, userId: cust1, createdAt: addMin(now, -120) },
+    { postId: post1Id, userId: cust2, createdAt: addMin(now, -80) },
+    { postId: post2Id, userId: m0.ownerUserId, createdAt: addMin(now, -100) },
+    { postId: post2Id, userId: cust1, createdAt: addMin(now, -70) },
+    { postId: post3Id, userId: m1.ownerUserId, createdAt: addMin(now, -25) },
+    { postId: post4Id, userId: cust3, createdAt: addMin(now, -12) },
+  );
 }
 
 /**
@@ -965,6 +1096,8 @@ export interface SeedSummary {
   subscriptions: number;
   predictions: number;
   presence: number;
+  forum_posts: number;
+  forum_replies: number;
 }
 
 /** Wipes all app tables and inserts the demo dataset. */
@@ -986,7 +1119,7 @@ export async function seedDatabase(db: Db, opts: SeedOptions): Promise<SeedSumma
     }
     log("[seed] wiping tables …");
     await tx.execute(sql`
-      TRUNCATE reviews, order_messages, merchant_payouts, merchant_staff, menu_photos, order_items, orders, discount_adjustment_logs,
+      TRUNCATE forum_post_likes, forum_replies, forum_posts, reviews, order_messages, merchant_payouts, merchant_staff, menu_photos, order_items, orders, discount_adjustment_logs,
                merchant_surplus_predictions, leftover_reports, customer_merchant_subscriptions,
                batch_photos, batch_photo_uploads, delivery_interests,
                surplus_batches, menus, merchants, otp_codes, customer_presence,
@@ -1005,6 +1138,9 @@ export async function seedDatabase(db: Db, opts: SeedOptions): Promise<SeedSumma
     await insertChunked(tx, s.customerMerchantSubscriptions, rows.subscriptions);
     await insertChunked(tx, s.merchantSurplusPredictions, rows.predictions);
     await insertChunked(tx, s.customerPresence, rows.presence);
+    await insertChunked(tx, s.forumPosts, rows.forumPosts);
+    await insertChunked(tx, s.forumReplies, rows.forumReplies);
+    await insertChunked(tx, s.forumPostLikes, rows.forumLikes);
 
     log("[seed] recomputing aggregates …");
     await recomputeAggregates(tx);
@@ -1023,5 +1159,7 @@ export async function seedDatabase(db: Db, opts: SeedOptions): Promise<SeedSumma
     subscriptions: rows.subscriptions.length,
     predictions: rows.predictions.length,
     presence: rows.presence.length,
+    forum_posts: rows.forumPosts.length,
+    forum_replies: rows.forumReplies.length,
   };
 }

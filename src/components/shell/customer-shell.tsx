@@ -41,7 +41,7 @@
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { HomeIcon, LeafIcon, MapIcon, ReceiptTextIcon, UserRoundIcon, type LucideIcon } from "lucide-react";
+import { HomeIcon, LeafIcon, MapIcon, MessagesSquareIcon, ReceiptTextIcon, UserRoundIcon, type LucideIcon } from "lucide-react";
 import { AssistantFloatingButton } from "@/components/common/assistant-widget";
 import { FloatingCartBar } from "@/components/common/floating-cart-bar";
 import { ActiveOrderBar, useActiveOrder } from "./active-order-bar";
@@ -57,6 +57,7 @@ export type ShellTab = { href: string; label: string; icon: LucideIcon };
 export const CUSTOMER_TABS: readonly ShellTab[] = [
   { href: "/discover", label: "Beranda", icon: HomeIcon },
   { href: "/map", label: "Peta", icon: MapIcon },
+  { href: "/forum", label: "Forum", icon: MessagesSquareIcon },
   { href: "/orders", label: "Pesanan", icon: ReceiptTextIcon },
   { href: "/impact", label: "Dampak", icon: LeafIcon },
   { href: "/profile", label: "Akun", icon: UserRoundIcon },
@@ -191,7 +192,7 @@ function CustomerBottomNav({ pathname }: { pathname: string }) {
       aria-label="Navigasi utama"
       className="safe-bottom pointer-events-auto border-t border-border/70 bg-background/90 backdrop-blur-xl"
     >
-      <ul className="grid grid-cols-5 px-1">
+      <ul className="grid grid-cols-6 px-1">
         {CUSTOMER_TABS.map(({ href, label, icon: Icon }) => {
           const active = isActiveTab(pathname, href);
           const badge = href === "/orders" && hydrated && ticketCount > 0 ? ticketCount : 0;
@@ -207,7 +208,7 @@ function CustomerBottomNav({ pathname }: { pathname: string }) {
               >
                 <span
                   className={cn(
-                    "relative inline-flex h-8 w-14 items-center justify-center rounded-full transition-all group-focus-visible:ring-3 group-focus-visible:ring-ring/50",
+                    "relative inline-flex h-8 w-11 items-center justify-center rounded-full transition-all group-focus-visible:ring-3 group-focus-visible:ring-ring/50",
                     active ? "bg-brand-soft" : "group-active:bg-muted",
                   )}
                 >

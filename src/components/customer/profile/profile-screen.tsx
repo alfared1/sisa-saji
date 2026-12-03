@@ -21,6 +21,7 @@ import {
   Loader2Icon,
   LogOutIcon,
   MailIcon,
+  MessagesSquareIcon,
   PencilIcon,
   PhoneIcon,
   ReceiptTextIcon,
@@ -339,6 +340,12 @@ export function ProfileScreen() {
                 hint={user?.is_demo ? "Pakai nomor HP-mu sendiri" : "Jual porsi surplus, kurangi makanan terbuang"}
               />
             )}
+            <LinkRow
+              href="/forum"
+              icon={MessagesSquareIcon}
+              label="Forum komunitas"
+              hint="Ngobrol bareng pembeli dan penjual warung"
+            />
             <LinkRow
               href="/tour"
               icon={CompassIcon}

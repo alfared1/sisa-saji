@@ -106,6 +106,7 @@ export const paymentMethodType = pgEnum("payment_method_type", [
   /** Pilot warung: the customer pays the warung directly (cash or its own QRIS) at pickup. */
   "BAYAR_DI_WARUNG",
 ]);
+export const forumTopic = pgEnum("forum_topic", ["UMUM", "REKOMENDASI", "PROMO_WARUNG", "TIPS_HEMAT"]);
 
 const timestamps = {
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -904,6 +905,63 @@ export const jobRuns = pgTable("job_runs", {
   lastSummary: jsonb(),
 });
 
+/* ------------------------------------------------------------------ */
+/* 17. Community forum (open interaction for buyers and warungs)       */
+/* ------------------------------------------------------------------ */
+
+export const forumPosts = pgTable(
+  "forum_posts",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    authorUserId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    authorMerchantId: uuid().references(() => merchants.id, { onDelete: "set null" }),
+    topic: forumTopic().notNull().default("UMUM"),
+    title: varchar({ length: 120 }).notNull(),
+    body: text().notNull(),
+    likesCount: integer().notNull().default(0),
+    repliesCount: integer().notNull().default(0),
+    ...timestamps,
+  },
+  (t) => [
+    index("idx_forum_posts_created").on(t.createdAt.desc()),
+    index("idx_forum_posts_topic").on(t.topic, t.createdAt.desc()),
+    check("forum_posts_counts_nonneg", sql`${t.likesCount} >= 0 AND ${t.repliesCount} >= 0`),
+  ],
+);
+
+export const forumReplies = pgTable(
+  "forum_replies",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    postId: uuid()
+      .notNull()
+      .references(() => forumPosts.id, { onDelete: "cascade" }),
+    authorUserId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    authorMerchantId: uuid().references(() => merchants.id, { onDelete: "set null" }),
+    body: text().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("idx_forum_replies_post").on(t.postId, t.createdAt.asc())],
+);
+
+export const forumPostLikes = pgTable(
+  "forum_post_likes",
+  {
+    postId: uuid()
+      .notNull()
+      .references(() => forumPosts.id, { onDelete: "cascade" }),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.postId, t.userId] })],
+);
+
 export type User = typeof users.$inferSelect;
 export type Merchant = typeof merchants.$inferSelect;
 export type Menu = typeof menus.$inferSelect;
@@ -914,3 +972,5 @@ export type LeftoverReport = typeof leftoverReports.$inferSelect;
 export type BatchPhoto = typeof batchPhotos.$inferSelect;
 export type DeliveryInterest = typeof deliveryInterests.$inferSelect;
 export type Review = typeof reviews.$inferSelect;
+export type ForumPost = typeof forumPosts.$inferSelect;
+export type ForumReply = typeof forumReplies.$inferSelect;

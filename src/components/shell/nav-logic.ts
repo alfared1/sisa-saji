@@ -11,7 +11,7 @@ export function isCashierPath(pathname: string): boolean {
   return (CASHIER_PATHS as readonly string[]).includes(pathname);
 }
 
-export const CUSTOMER_TAB_HREFS = ["/discover", "/map", "/orders", "/impact", "/profile"] as const;
+export const CUSTOMER_TAB_HREFS = ["/discover", "/map", "/forum", "/orders", "/impact", "/profile"] as const;
 
 /** Routes where the floating cart bar is shown (shopping screens). */
 export const CART_BAR_ROUTES: readonly RegExp[] = [/^\/discover$/, /^\/map$/, /^\/warung\/[^/]+$/];

@@ -12,6 +12,7 @@ import {
   ChevronRightIcon,
   LogOutIcon,
   MegaphoneIcon,
+  MessagesSquareIcon,
   MessageSquareTextIcon,
   SettingsIcon,
   ShoppingBagIcon,
@@ -92,6 +93,7 @@ export function MerchantMoreView() {
           value={m ? (m.total_reviews > 0 ? `★ ${formatRating(m.rating_avg)}` : undefined) : loading("w-10")}
         />
         <Row href="/merchant/analytics" icon={BarChart3Icon} label="Analitik" hint="Terjual, tersisa, dan perkiraan 7 hari" />
+        <Row href="/merchant/forum" icon={MessagesSquareIcon} label="Forum komunitas" hint="Diskusi dan info bareng pembeli & penjual" />
         <Row href="/merchant/settings" icon={SettingsIcon} label="Pengaturan" hint="Profil, jam buka, rekening, kasir, bunyi" />
         {m && <Row href={`/warung/${m.slug}`} icon={StoreIcon} label="Lihat halaman warung" hint="Seperti yang dilihat pembeli" />}
       </Group>

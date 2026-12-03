@@ -1589,3 +1589,110 @@ export type AssistantResponse = {
   cards: AssistantActionCard[];
   suggestions: string[];
 };
+
+// =====================================================================
+// Community Forum (pembeli & penjual/mitra)
+// =====================================================================
+
+export const FORUM_TOPICS = ["UMUM", "REKOMENDASI", "PROMO_WARUNG", "TIPS_HEMAT"] as const;
+export type ForumTopic = (typeof FORUM_TOPICS)[number];
+
+export const FORUM_TOPIC_LABELS: Record<ForumTopic, string> = {
+  UMUM: "Umum",
+  REKOMENDASI: "Rekomendasi",
+  PROMO_WARUNG: "Promo Warung",
+  TIPS_HEMAT: "Tips Hemat",
+};
+
+export const FORUM_TITLE_MIN = 3;
+export const FORUM_TITLE_MAX = 120;
+export const FORUM_POST_MIN = 3;
+export const FORUM_POST_MAX = 1500;
+export const FORUM_REPLY_MIN = 1;
+export const FORUM_REPLY_MAX = 800;
+
+export type ForumAuthorRole = "PEMBELI" | "PENJUAL";
+
+export interface ForumAuthorView {
+  user_id: string;
+  display_name: string;
+  role: ForumAuthorRole;
+  merchant_id: string | null;
+  merchant_name: string | null;
+  merchant_slug: string | null;
+  badge_tier: string | null;
+}
+
+export interface ForumReplyView {
+  id: string;
+  post_id: string;
+  body: string;
+  created_at: string;
+  author: ForumAuthorView;
+  can_delete: boolean;
+}
+
+export interface ForumPostView {
+  id: string;
+  topic: ForumTopic;
+  title: string;
+  body: string;
+  likes_count: number;
+  replies_count: number;
+  liked_by_me: boolean;
+  created_at: string;
+  updated_at: string;
+  author: ForumAuthorView;
+  can_delete: boolean;
+  replies?: ForumReplyView[];
+}
+
+export const ForumListQuery = z.object({
+  topic: z.enum(FORUM_TOPICS).optional(),
+  q: z.string().trim().max(80).optional(),
+  limit: z.coerce.number().int().min(1).max(50).default(30),
+});
+export type ForumListQuery = z.infer<typeof ForumListQuery>;
+
+export const CreateForumPostBody = z.object({
+  topic: z.enum(FORUM_TOPICS).default("UMUM"),
+  title: z
+    .string()
+    .trim()
+    .min(FORUM_TITLE_MIN, `Judul minimal ${FORUM_TITLE_MIN} karakter`)
+    .max(FORUM_TITLE_MAX, `Judul maksimal ${FORUM_TITLE_MAX} karakter`),
+  body: z
+    .string()
+    .trim()
+    .min(FORUM_POST_MIN, `Isi diskusi minimal ${FORUM_POST_MIN} karakter`)
+    .max(FORUM_POST_MAX, `Isi diskusi maksimal ${FORUM_POST_MAX} karakter`),
+});
+export type CreateForumPostBody = z.infer<typeof CreateForumPostBody>;
+
+export const CreateForumReplyBody = z.object({
+  body: z
+    .string()
+    .trim()
+    .min(FORUM_REPLY_MIN, "Balasan tidak boleh kosong")
+    .max(FORUM_REPLY_MAX, `Balasan maksimal ${FORUM_REPLY_MAX} karakter`),
+});
+export type CreateForumReplyBody = z.infer<typeof CreateForumReplyBody>;
+
+export type ForumListResponse = {
+  posts: ForumPostView[];
+  total: number;
+};
+
+export type ForumPostResponse = {
+  post: ForumPostView;
+};
+
+export type ForumReplyResponse = {
+  reply: ForumReplyView;
+  replies_count: number;
+};
+
+export type ForumLikeResponse = {
+  liked: boolean;
+  likes_count: number;
+};
