@@ -56,8 +56,8 @@ export type ShellTab = { href: string; label: string; icon: LucideIcon };
 
 export const CUSTOMER_TABS: readonly ShellTab[] = [
   { href: "/discover", label: "Beranda", icon: HomeIcon },
-  { href: "/map", label: "Peta", icon: MapIcon },
   { href: "/forum", label: "Forum", icon: MessagesSquareIcon },
+  { href: "/map", label: "Peta", icon: MapIcon },
   { href: "/orders", label: "Pesanan", icon: ReceiptTextIcon },
   { href: "/impact", label: "Dampak", icon: LeafIcon },
   { href: "/profile", label: "Akun", icon: UserRoundIcon },

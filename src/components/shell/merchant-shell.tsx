@@ -54,6 +54,7 @@ export type MerchantNavItem = { href: string; label: string; icon: LucideIcon; e
 /** Desktop sidebar: the work of the evening. */
 export const MERCHANT_NAV: readonly MerchantNavItem[] = [
   { href: "/merchant/dashboard", label: "Dasbor", icon: LayoutDashboardIcon },
+  { href: "/merchant/forum", label: "Forum", icon: MessagesSquareIcon },
   { href: "/merchant/surplus/new", label: "Pasang Porsi", icon: MegaphoneIcon },
   { href: "/merchant/orders", label: "Pesanan", icon: ClipboardListIcon },
   { href: "/merchant/orders/scan", label: "Scan", icon: ScanLineIcon, emphasis: true },
@@ -65,7 +66,6 @@ export const MERCHANT_NAV: readonly MerchantNavItem[] = [
 export const MERCHANT_MORE_NAV: readonly MerchantNavItem[] = [
   { href: "/merchant/saldo", label: "Saldo", icon: WalletIcon },
   { href: "/merchant/ulasan", label: "Ulasan", icon: MessageSquareTextIcon },
-  { href: "/merchant/forum", label: "Forum", icon: MessagesSquareIcon },
   { href: "/merchant/settings", label: "Pengaturan", icon: SettingsIcon },
 ];
 
@@ -84,7 +84,12 @@ export const MERCHANT_TABS: readonly MerchantNavItem[] = [
 export function activeMerchantTab(pathname: string): string | null {
   const href = activeMerchantHref(pathname);
   if (href === "/merchant/surplus/new") return "/merchant/dashboard";
-  if (href === "/merchant/analytics" || MERCHANT_MORE_NAV.some((i) => i.href === href)) return MERCHANT_MORE_PATH;
+  if (
+    href === "/merchant/analytics" ||
+    href === "/merchant/forum" ||
+    MERCHANT_MORE_NAV.some((i) => i.href === href)
+  )
+    return MERCHANT_MORE_PATH;
   return href;
 }
 
